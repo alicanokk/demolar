@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Özkaymak Seyahat</title>
+<meta name="description" content="Özkaymak: Konya'dan yola. Koltuğunu gerçek görüntüyle seç. Demo ana sayfa, satış yapılmaz.">
+<link rel="icon" href="img/ozkaymak_favicon.png">
+<link rel="stylesheet" href="css/v4.css">
+</head>
+<body>
+
+<!-- ÜST MENÜ -->
+<header class="ust" id="ust">
+  <a class="ust-logo" href="#arama" aria-label="Özkaymak ana sayfa"><img src="img/ozkaymak_logo_alt.png" alt="Özkaymak" width="221" height="43"></a>
+  <nav class="ust-menu" aria-label="Ana menü">
+    <a href="#arama">Online İşlemler</a>
+    <a href="#kampanya">Kampanyalar</a>
+    <a href="#kurumsal">Kurumsal</a>
+    <a href="#seferler">Seyahat Bilgileri</a>
+    <a href="#oteller">Oteller</a>
+    <a href="#iletisim">İletişim</a>
+  </nav>
+  <a class="ust-bilet" href="#arama">Bilet Al</a>
+  <button class="ust-ac" id="menuAc" aria-label="Menüyü aç" aria-expanded="false"><span></span><span></span></button>
+</header>
+
+<main>
+
+<!-- 1-2 · HERO + BAGAJ HİKÂYESİ + LACİVERT YÜKSELİŞ -->
+<section class="sahne" id="sahne" data-tema="acik">
+  <div class="sahne-ic">
+    <div class="hero-yazi" id="heroYazi">
+      <h1 class="hero-baslik">YOLU BİZ<br>DÜŞÜNÜRÜZ.</h1>
+      <form class="arama" id="arama" autocomplete="off">
+        <label><span>Nereden</span>
+          <select name="nereden" id="nereden"></select></label>
+        <label><span>Nereye</span>
+          <select name="nereye" id="nereye"></select></label>
+        <label><span>Tarih</span>
+          <input type="date" name="tarih" id="tarih"></label>
+        <button type="submit">Sefer Ara</button>
+        <p class="arama-not" id="aramaNot" aria-live="polite"></p>
+      </form>
+    </div>
+    <div class="sayac" id="sayac">
+      <b><span id="sayacSayi">0</span>+</b>
+      <span>yıldır yolda · 1960'lardan beri</span>
+    </div>
+
+    <div class="hiz" id="hiz1"><span>0</span> KM/SA</div>
+
+    <div class="marki" id="marki1" aria-hidden="true"><span>HİZMETLER HİZMETLER HİZMETLER</span></div>
+
+    <div class="zemin" id="zemin"></div>
+    <div class="lacivert-yukselen" id="yukselen"></div>
+
+    <div class="arac" id="arac">
+      <img class="arac-govde" src="img/otobus-yan.webp" alt="Özkaymak otobüsü, yandan" width="1800" height="607">
+      <div class="bagaj-ic" aria-hidden="true"></div>
+      <div class="valiz" id="valiz" aria-hidden="true">
+        <svg viewBox="0 0 80 120" width="100%" height="100%">
+          <rect x="30" y="2" width="20" height="16" rx="4" fill="none" stroke="#21396a" stroke-width="5"/>
+          <rect x="6" y="14" width="68" height="96" rx="8" fill="#2d4191"/>
+          <rect x="6" y="14" width="68" height="96" rx="8" fill="url(#vg)"/>
+          <rect x="6" y="56" width="68" height="7" fill="#db1f1c"/>
+          <line x1="24" y1="20" x2="24" y2="104" stroke="#21396a" stroke-width="2"/>
+          <line x1="56" y1="20" x2="56" y2="104" stroke="#21396a" stroke-width="2"/>
+          <circle cx="18" cy="114" r="5" fill="#383839"/><circle cx="62" cy="114" r="5" fill="#383839"/>
+          <defs><linearGradient id="vg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs>
+        </svg>
+      </div>
+      <div class="bagaj-kapak" id="kapak" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · HİZMETLER (lacivert bölüm) -->
+<section class="hizmetler" id="hizmetler" data-tema="koyu">
+  <div class="hz-ust">
+    <p class="etiket">Hizmetler</p>
+    <h2>Yolculuğun her<br>adımı düşünüldü.</h2>
+  </div>
+  <ol class="hz-liste">
+    <li><b>01</b><h3>2+1 konfor</h3><p>Tekli ve ikili sıralar. Koltuğunuzu gerçek görüntüsüyle seçersiniz.</p></li>
+    <li><b>02</b><h3>220 V priz</h3><p>Telefonunuz ve bilgisayarınız yol boyunca şarjda kalır.</p></li>
+    <li><b>03</b><h3>Koltuk arkası ekran</h3><p>Her koltukta kişisel ekran; yolculuk kendi seçtiğiniz içerikle geçer.</p></li>
+    <li><b>04</b><h3>İnternet</h3><p>Araç içi internet bağlantısıyla yolda da çevrimiçi kalın.</p></li>
+    <li><b>05</b><h3>Bagaj</h3><p>30 kilograma kadar bagaj ek ücretsiz; fazlası mevzuata göre ücretlendirilir.</p></li>
+    <li><b>06</b><h3>Esnek bilet</h3><p>E-biletlerde hareketten 3 saat öncesine kadar iptal; 6 ay geçerli açık bilet.</p></li>
+  </ol>
+</section>
+
+<!-- 4-6 · KUŞBAKIŞI YOL → İKİ PANEL + YARIK -->
+<section class="yol" id="yol" data-tema="acik">
+  <div class="yol-ic">
+    <svg class="yol-svg" id="yolSvg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect class="yol-karanlik" id="yolKaranlik" x="-400" y="-200" width="2400" height="1400" fill="#0c0f16" opacity="0"/>
+      <path id="yolYedek" d="M 640 330 C 1000 330 1120 600 1700 600" fill="none" stroke="#0c0f16" stroke-width="230"/>
+      <path id="yolAna" d="M -300 330 L 560 330 C 760 330 800 430 800 640 L 800 1500" fill="none" stroke="#0c0f16" stroke-width="230"/>
+      <path id="yolSerit" d="M 800 520 L 800 1500" fill="none" stroke="#f2f2f2" stroke-opacity=".35" stroke-width="4" stroke-dasharray="34 42"/>
+      <g id="yolOtobus"><image href="img/kesit.jpg" x="-200" y="-40" width="400" height="80" preserveAspectRatio="none"/></g>
+    </svg>
+    <div class="hiz hiz-yol" id="hiz2"><span>0</span> KM/SA</div>
+    <h2 class="yol-baslik" id="yolBaslik">HER DURAKTA<br>ZAMANINDA</h2>
+
+    <div class="panel panel-sol" id="panelSol" data-tema="acik">
+      <div class="hiz hiz-panel"><span id="hiz3">0</span> KM/SA</div>
+      <h2 class="panel-baslik" id="koltuk"><span>KOLTUĞUNU</span><br>GERÇEK<br>GÖRÜNTÜYLE SEÇ</h2>
+      <div class="panel-alt">
+        <p>Koltuk planındaki kare, gerçek koltuk değildir. Burada her numaranın arkasında, aracın içinden çekilmiş gerçek bir fotoğraf var: önünüzde ne olacağını, camdan ne kadar gördüğünüzü bilet almadan görürsünüz.</p>
+        <a class="dugme" href="#arama">Koltuğunu seç</a>
+      </div>
+    </div>
+    <div class="panel panel-sag" id="panelSag">
+      <div class="oz">
+        <svg class="oz-ikon" viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="4" width="14" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 20h18v4H7zM10 24v4M22 24v4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <h3 class="oz-baslik" id="koltukBaslik">12 · CAM KENARI<br>· TEKLİ</h3>
+        <p class="oz-metin" id="koltukMetin">3–4. sıra, tek kişilik taraf. Görüntü bu bölgeden, gerçek çekim.</p>
+      </div>
+      <figure class="koltuk-kart">
+        <div class="koltuk-foto"><img id="koltukFoto" src="img/koltuk/img-1203-1280.jpg" alt="Seçili koltuktan gerçek görüntü" width="1280" height="960"></div>
+        <figcaption>
+          <div class="koltuk-sec" id="koltukSec" role="tablist" aria-label="Koltuk seç"></div>
+          <button class="bakis" id="bakis" type="button">Cam tarafına bak</button>
+        </figcaption>
+      </figure>
+      <div class="oz oz-alt">
+        <svg class="oz-ikon" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="8" width="26" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="17" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 8l2-3h6l2 3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <h3 class="oz-baslik">GERÇEK ÇEKİM<br>KABİNİN İÇİNDEN</h3>
+        <p class="oz-metin">Fotoğraflar Özkaymak filosundaki Mercedes Tourismo'dan. Pencere dışı gizlilik için bulanıklaştırıldı; numara eşlemesi örnektir.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · GECE OTOBAN KUŞBAKIŞI -->
+<section class="gece" id="gece" data-tema="koyu">
+  <div class="gece-ic">
+    <canvas id="geceTuval" aria-hidden="true"></canvas>
+    <div class="gece-yazi" id="geceYazi">
+      <h2 class="gece-baslik"><span class="yanki" aria-hidden="true">KONYA'DAN<br>YOLA ÇIKAN<br>HER SEFERDE<br>AYNI ÖZEN.</span><span class="asil">KONYA'DAN<br>YOLA ÇIKAN<br>HER SEFERDE<br>AYNI ÖZEN.</span></h2>
+      <div class="gece-sutun">
+        <div><b>ÇAĞRI MERKEZİ</b><p>444 42 06 · Müşteri hizmetleri 7/24. Bilet, değişiklik ve iptal için tek numara.</p></div>
+        <div><b>YHT + OTOBÜS</b><p>Ankara ve İstanbul'dan YHT ile Konya'ya, oradan Özkaymak ile Akdeniz kıyısına.</p></div>
+      </div>
+    </div>
+    <div class="sis" id="sis" aria-hidden="true"></div>
+  </div>
+</section>
+
+<!-- 8 · BEYAZ DERGİ DÜZENİ -->
+<section class="dergi" id="dergi" data-tema="acik">
+
+  <article class="satir" id="binis">
+    <div class="satir-sol">
+      <div class="binis-kare" id="binisKare"><img id="binisImg" src="img/binis/b00.jpg" alt="Gerçek biniş: kapıdan koridora yürüyüş" width="768" height="960"><span class="binis-ilerleme"><i id="binisCubuk"></i></span></div>
+      <h3>GERÇEK BİNİŞ</h3>
+      <p class="kim">Mercedes Tourismo · 2+1<br>Garaj çekimi, kaydırdıkça ilerler</p>
+    </div>
+    <div class="satir-sag">
+      <p class="buyuk">Bilet almadan önce otobüse binin. Basamaklardan çıkıp koridorda yürüdüğünüz bu görüntüler Özkaymak filosundaki gerçek bir araçtan. Koltuklar, perdeler, ekranlar olduğu gibi; süsleme yok.</p>
+      <p class="kucuk">Pencere dışında kalan her şey gizlilik için bulanıklaştırıldı.</p>
+    </div>
+  </article>
+
+  <article class="satir" id="seferler">
+    <div class="satir-sol">
+      <div class="kucuk-gorsel kg-otobus"><img src="img/otobus-yan.webp" alt="" width="1800" height="607"></div>
+      <h3>POPÜLER SEFERLER</h3>
+      <p class="kim">Örnek fiyatlar<br>ozkaymak.com.tr, 30.11.2026</p>
+    </div>
+    <div class="satir-sag">
+      <ul class="sefer-liste" id="seferListe"></ul>
+      <p class="kucuk">Fiyatlar örnektir; güncel fiyat sefer aramasında görünür. Satıra dokunun, arama formu dolsun.</p>
+    </div>
+  </article>
+
+  <article class="satir" id="yht">
+    <div class="satir-sol">
+      <div class="kucuk-gorsel"><img src="img/afis-yht-akdeniz-alanya-antalya.jpg" alt="YHT ve otobüs ile Akdeniz bağlantısı afişi" width="1920" height="713"></div>
+      <h3>YHT + OTOBÜS AKDENİZ</h3>
+      <p class="kim">Ankara · İstanbul › Konya<br>› Seydişehir · Manavgat · Alanya · Antalya</p>
+    </div>
+    <div class="satir-sag">
+      <p class="buyuk">Ankara ya da İstanbul'dan hızlı trenle Konya'ya gelin, terminalden Özkaymak otobüsüyle Akdeniz'e devam edin. Yalnız otobüsle gitmeye göre ortalama 3–4 saat kazanırsınız.</p>
+      <p class="kucuk">Süre güzergâha ve sefer saatine göre değişir.</p>
+    </div>
+  </article>
+
+  <article class="satir" id="oteller">
+    <div class="satir-sol">
+      <div class="kucuk-gorsel"><img id="otelBuyuk" src="img/otel/select.jpg" alt="Özkaymak Select Resort Hotel" width="1100" height="619"></div>
+      <h3>ÖZKAYMAK OTELLERİ</h3>
+      <p class="kim" id="otelKim">Select Resort · Avsallar, Alanya</p>
+    </div>
+    <div class="satir-sag">
+      <p class="buyuk">Yolculuk otelde biter. Otem ve Marina Kemer'de, Falez Antalya merkezde, İncekum ve Select Avsallar'da, Park ve Konya Hotel Konya'da.</p>
+      <ul class="otel-serit" id="otelSerit"></ul>
+    </div>
+  </article>
+
+  <article class="satir" id="kampanya">
+    <div class="satir-sol">
+      <div class="kucuk-gorsel kg-para"><span>+PARA</span></div>
+      <h3>KAMPANYALAR</h3>
+      <p class="kim">+PARA puan sistemi</p>
+    </div>
+    <div class="satir-sag">
+      <p class="buyuk">Her yolculukta +PARA puan biriktirin; biriken puanla sonraki yolculuğunuz bedava olabilir.</p>
+      <p class="kucuk">Kampanya koşulları için çağrı merkezini arayın.</p>
+    </div>
+  </article>
+
+  <article class="satir" id="kurumsal">
+    <div class="satir-sol">
+      <div class="kucuk-gorsel kg-logo"><img src="img/ozkaymak_logo.png" alt="Özkaymak logosu" width="270" height="53"></div>
+      <h3>1960'LARDAN BERİ</h3>
+      <p class="kim">Kurumsal<br>Konya</p>
+    </div>
+    <div class="satir-sag">
+      <p class="buyuk">1960'lı yıllarda karayolu yolcu ve yük taşımacılığıyla başlayan yol, 1974'te Konya'nın ilk belgeli konaklama tesisi Özkaymak Park Otel ile turizme uzandı. Bugün aynı aile otobüste, otelde ve sanayide Konya'dan hizmet veriyor.</p>
+      <p class="kucuk">Kaynak: Özkaymak tarihçe sayfası.</p>
+    </div>
+  </article>
+
+</section>
+
+</main>
+
+<!-- İLETİŞİM / ALT BİLGİ -->
+<footer class="alt" id="iletisim" data-tema="koyu">
+  <div class="alt-ust">
+    <div>
+      <p class="etiket">Çağrı merkezi</p>
+      <a class="alt-tel" href="tel:4444206">444 42 06</a>
+    </div>
+    <div class="alt-bilgi">
+      <p>Konya Şehirlerarası Otobüs Terminali No: 23-24<br>Selçuklu / Konya</p>
+      <p>seyahat@ozkaymak.com.tr<br>WhatsApp 0549 620 06 42 · 0549 741 66 25</p>
+    </div>
+  </div>
+  <div class="alt-menu">
+    <a href="#arama">Online İşlemler</a><a href="#kampanya">Kampanyalar</a><a href="#kurumsal">Kurumsal</a><a href="#seferler">Seyahat Bilgileri</a><a href="#oteller">Oteller</a><a href="#iletisim">İletişim</a>
+  </div>
+  <div class="alt-son">
+    <img src="img/ozkaymak_logo.png" alt="Özkaymak" width="135" height="27">
+    <span>KVKK · Ön bilgilendirme · Mesafeli satış · Kullanım şartları</span>
+    <span>Tasarım önerisi, demo sayfa: satış yapılmaz.</span>
+  </div>
+</footer>
+
+<script src="js/v4.js"></script>
+</body>
+</html>

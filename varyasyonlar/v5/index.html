@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Özkaymak · Koltuğunu gerçek görüntüyle seç</title>
+<meta name="description" content="Özkaymak ana sayfa varyasyonu 5: kaydırmalı biniş yolculuğu (demo).">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+
+<!-- Yükleyici: siyah bloklar parça parça açılır -->
+<div class="yukleyici" id="yukleyici" aria-hidden="true"><div class="yk-izgara" id="ykIzgara"></div><span class="yk-yuzde" id="ykYuzde">0</span></div>
+
+<!-- Sabit: sağ üst ve alt dock -->
+<a class="ust-cta" id="ustCta" href="#koltuk"><span class="ok">↳</span> KOLTUK SEÇ</a>
+<nav class="dock" aria-label="Ana menü">
+  <a class="dock-logo" href="#ust" aria-label="Özkaymak ana sayfa"><img src="img/logo.png" alt="Özkaymak"></a>
+  <a class="dock-orta" href="#sefer">BİLET AL</a>
+  <button class="dock-menu" id="menuAc" aria-label="Menüyü aç" aria-expanded="false"><span></span><span></span><span></span></button>
+</nav>
+<div class="menu" id="menu" hidden>
+  <div class="menu-ic">
+    <p class="mikro">✦ MENÜ</p>
+    <ul>
+      <li><a href="#sefer">Online İşlemler</a></li>
+      <li><a href="#hizmet">Kampanyalar</a></li>
+      <li><a href="#kurum">Kurumsal</a></li>
+      <li><a href="#seferler">Seyahat Bilgileri</a></li>
+      <li><a href="#oteller">Oteller</a></li>
+      <li><a href="#iletisim">İletişim</a></li>
+      <li><a href="#sefer" class="kirmizi">Bilet Al</a></li>
+    </ul>
+    <p class="menu-alt">Çağrı merkezi <a href="tel:4444206">444 42 06</a> · seyahat@ozkaymak.com.tr</p>
+  </div>
+</div>
+
+<main id="ust">
+<!-- 1. Uçuş: kaydırmaya bağlı kare dizisi -->
+<section class="ucus" id="ucus">
+  <div class="sahne">
+    <canvas id="ucusTuval"></canvas>
+    <div class="cizgiler" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <h1 class="gizli">Özkaymak: Koltuğunu gerçek görüntüyle seç</h1>
+    <div class="uclu" data-bas="0.015" data-son="0.205">
+      <span class="kelime sol-ust">Koltuğunu</span>
+      <span class="kelime orta-sag vurgu">gerçek</span>
+      <span class="kelime sol-alt">görüntüyle</span>
+    </div>
+    <div class="uclu" data-bas="0.225" data-son="0.43">
+      <span class="kelime sag-ust vurgu">Seç,</span>
+      <span class="kelime orta-sol">sonra</span>
+      <span class="kelime sag-alt">yolculuk</span>
+    </div>
+    <div class="uclu" data-bas="0.45" data-son="0.62">
+      <span class="kelime sol-ust">Kapıdan</span>
+      <span class="kelime orta">koltuğa</span>
+      <span class="kelime sag-alt">kadar</span>
+    </div>
+    <p class="paragraf sag-alt-p" data-bas="-1" data-son="0.2">Konya'dan Türkiye'nin dört bir yanına. Bilet almadan önce kapıdan girin, koridorda yürüyün, koltuğunuza oturun.</p>
+    <p class="paragraf sol-alt-p" data-bas="0.24" data-son="0.43">Her koltuğun gerçek görüntüsü: önünüzdeki sıra, ekran, cam. Seçtiğiniz yer, bindiğiniz yer.</p>
+    <p class="paragraf sol-alt-p" data-bas="0.46" data-son="0.62">Ön kapıdan, basamaklardan, koridor boyunca. 2+1 düzende cam kenarı ya da koridor.</p>
+    <div class="ucus-son" data-bas="0.70" data-son="2">
+      <p class="mikro">✦ KOLTUK 12 · CAM KENARI</p>
+      <p class="ucus-son-yazi">Son kare gerçek fotoğraf: 12 numaradan cama bakış.</p>
+      <a class="dugme" href="#koltuk">Koltuğunu seç</a>
+    </div>
+    <div class="etiket-sag" id="ucusEtiket">3D KABİN</div>
+  </div>
+</section>
+
+<!-- 2. Koltuk karesi: dev ad, yıldız, sayaçlar + gerçek görüntü seçici -->
+<section class="koltuk" id="koltuk">
+  <div class="sahne">
+    <div class="k-zemin"><img id="kFoto" src="img/koltuk/img-1203-1280.jpg" alt="12 numaralı koltuktan ileri bakış, gerçek çekim"><img id="kFoto2" alt="" aria-hidden="true"></div>
+    <div class="k-golge"></div>
+    <div class="k-panel" id="kPanel">
+      <div class="k-panel-ust">
+        <p class="k-mikro">SEÇİLİ KOLTUK<br><span id="kAlt">2+1 · CAM KENARI</span></p>
+        <div class="k-secici" role="group" aria-label="Koltuk seçici">
+          <div class="k-harita" id="kHarita"></div>
+          <div class="k-gorunum"><button class="aktif" data-g="ileri">İleri bak</button><button data-g="cam">Cama bak</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="k-ad"><span>Koltuk </span><span class="k-no" id="kNo">12</span><sup>®</sup></div>
+    <div class="k-arti" aria-hidden="true"><i></i><i></i></div>
+    <svg class="yildiz" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0 C53 38 62 47 100 50 C62 53 53 62 50 100 C47 62 38 53 0 50 C38 47 47 38 50 0Z" fill="#fff"/></svg>
+    <div class="sayac sag-ust-s"><b class="sayi" data-hedef="2+1">2+1</b><span>KOLTUK DÜZENİ</span></div>
+    <div class="sayac sol-alt-s"><b class="sayi" data-hedef="1960">1960</b><span>1960'LI YILLARDAN BERİ KARAYOLUNDA</span></div>
+    <div class="sayac sag-alt-s"><b class="sayi" data-hedef="7">7</b><span>ÖZKAYMAK OTELİ</span></div>
+    <p class="k-not" id="kNot">Gerçek çekim · koltuk konumu bölge tahmini</p>
+  </div>
+</section>
+
+<!-- 3. Lacivert zemin: küçük pencere tam ekrana büyür, sonra gerçek biniş -->
+<section class="filo" id="filo">
+  <div class="sahne">
+    <div class="f-ust"><span class="cizgi"></span><p class="mikro">✦ <span id="fEtiket">FİLO</span></p></div>
+    <div class="f-pencere" id="fPencere">
+      <img src="img/filo-yan.jpg" alt="Özkaymak Mercedes Tourismo, yandan">
+      <canvas id="binisTuval"></canvas>
+      <span class="f-oynat" id="fOynat">BİNİŞ</span>
+    </div>
+    <p class="f-cumle" id="fCumle"><span>KONYA'DAN TÜRKİYE'NİN</span><span>HER YERİNE</span></p>
+    <div class="f-adres"><p class="f-baslik">ÇAĞRI MERKEZİ</p><p>444 42 06</p><p>seyahat@ozkaymak.com.tr</p></div>
+    <p class="f-not" id="fNot">Gerçek biniş · garaj çekimi · camlar bulanıklaştırıldı</p>
+  </div>
+</section>
+
+<!-- 4. Krem bölümler -->
+<section class="krem" id="sefer" data-acik>
+  <header class="bas"><span class="cizgi"></span><p class="mikro">✦ SEFER ARA</p><p class="sira">01 / 05</p><p class="oklar">DEMO</p></header>
+  <form class="arama" onsubmit="event.preventDefault();this.querySelector('.arama-sonuc').hidden=false;">
+    <label><span>NEREDEN</span><input list="sehirler" placeholder="Konya" required></label>
+    <label><span>NEREYE</span><input list="sehirler" id="nereye" placeholder="Antalya" required></label>
+    <label><span>TARİH</span><input type="date" required></label>
+    <button class="dugme koyu" type="submit">Sefer ara</button>
+    <datalist id="sehirler"><option>Konya</option><option>İstanbul</option><option>Ankara</option><option>İzmir</option><option>Antalya</option><option>Alanya</option><option>Manavgat</option><option>Afyon</option><option>Adana</option><option>Mersin</option><option>Kütahya</option><option>Bursa</option><option>Samsun</option></datalist>
+    <p class="yht-rozet" id="yhtRozet" hidden>Akdeniz yönü: YHT + Özkaymak aktarmalı seçenek de var.</p>
+    <p class="arama-sonuc" hidden>Bu bir demo; arama yapılmadı, satış yok.</p>
+  </form>
+</section>
+
+<section class="krem" id="seferler" data-acik>
+  <header class="bas"><span class="cizgi"></span><p class="mikro">✦ POPÜLER SEFERLER</p><p class="sira">02 / 05</p><p class="oklar">ÖRNEK FİYAT</p></header>
+  <ul class="seferler">
+    <li><span>İstanbul</span><i>→</i><span>Konya</span><b>1.800 TL</b></li>
+    <li><span>Konya</span><i>→</i><span>İzmir</span><b>1.300 TL</b></li>
+    <li><span>Konya</span><i>→</i><span>Mersin</span><b>1.000 TL</b></li>
+    <li><span>Konya</span><i>→</i><span>Adana</span><b>950 TL</b></li>
+    <li><span>Konya</span><i>→</i><span>Kütahya</span><b>950 TL</b></li>
+    <li><span>Konya</span><i>→</i><span>Alanya</span><b>850 TL</b></li>
+    <li><span>Konya</span><i>→</i><span>Afyon</span><b>750 TL</b></li>
+    <li><span>Konya</span><i>→</i><span>Ankara</span><b>650 TL</b></li>
+  </ul>
+  <p class="kaynak">Fiyatlar örnektir (ozkaymak.com.tr ana sayfa, 30.11.2026); güncel fiyat sefer aramada görünür.</p>
+</section>
+
+<section class="krem" id="yht" data-acik>
+  <header class="bas"><span class="cizgi"></span><p class="mikro">✦ YHT + OTOBÜS AKDENİZ</p><p class="sira">03 / 05</p><p class="oklar"></p></header>
+  <div class="yht">
+    <img src="img/yht.jpg" alt="YHT ve Özkaymak otobüsü ile Akdeniz bağlantısı afişi">
+    <div>
+      <p class="buyuk">ANKARA VE İSTANBUL'DAN YHT İLE KONYA'YA, KONYA'DAN ÖZKAYMAK İLE AKDENİZ'E.</p>
+      <p class="rota">Konya → Seydişehir → Manavgat → Alanya → Antalya</p>
+      <p class="kucuk">Bu güzergâhta ortalama 3–4 saat kazanç bekleniyor.</p>
+    </div>
+  </div>
+</section>
+
+<section class="krem" id="oteller" data-acik>
+  <header class="bas"><span class="cizgi"></span><p class="mikro">✦ ÖZKAYMAK OTELLERİ</p><p class="sira" id="otelSira">01 / 07</p><p class="oklar"><button id="otelGeri" aria-label="Önceki otel">←</button><button id="otelIleri" aria-label="Sonraki otel">→</button></p></header>
+  <div class="oteller" id="otelSerit">
+    <figure><img src="img/otel-park.jpg" alt="Özkaymak Park Hotel" loading="lazy"><figcaption><b>Park Hotel</b><span>Selçuklu, Konya</span></figcaption></figure>
+    <figure><img src="img/otel-konya.jpg" alt="Özkaymak Konya Hotel" loading="lazy"><figcaption><b>Konya Hotel</b><span>Selçuklu, Konya</span></figcaption></figure>
+    <figure><img src="img/otel-falez.jpg" alt="Özkaymak Falez Hotel" loading="lazy"><figcaption><b>Falez Hotel</b><span>Muratpaşa, Antalya</span></figcaption></figure>
+    <figure><img src="img/otel-incekum.jpg" alt="Özkaymak İncekum Hotel" loading="lazy"><figcaption><b>İncekum Hotel</b><span>Avsallar, Alanya</span></figcaption></figure>
+    <figure><img src="img/otel-select.jpg" alt="Özkaymak Select Resort Hotel" loading="lazy"><figcaption><b>Select Resort</b><span>Avsallar, Alanya</span></figcaption></figure>
+    <figure><img src="img/otel-otem.jpg" alt="Özkaymak Otem Hotel" loading="lazy"><figcaption><b>Otem Hotel</b><span>Kemer, Antalya</span></figcaption></figure>
+    <figure><img src="img/otel-marina.jpg" alt="Özkaymak Marina Hotel" loading="lazy"><figcaption><b>Marina Hotel</b><span>Kemer, Antalya</span></figcaption></figure>
+  </div>
+</section>
+
+<section class="krem" id="hizmet" data-acik>
+  <header class="bas"><span class="cizgi"></span><p class="mikro">✦ HİZMETLER</p><p class="sira">04 / 05</p><p class="oklar"></p></header>
+  <ul class="hizmetler">
+    <li><b>2+1</b><span>Geniş koltuk düzeni</span></li>
+    <li><b>220 V</b><span>Koltukta priz</span></li>
+    <li><b>TV</b><span>Koltuk arkası ekran</span></li>
+    <li><b>Wi-Fi</b><span>Yolculuk boyunca internet</span></li>
+    <li><b>+PARA</b><span>Puan biriktir, sonraki yolculukta kullan</span></li>
+    <li><b>YHT</b><span>Tren + otobüs bağlantısı</span></li>
+  </ul>
+</section>
+
+<!-- 5. Alıntı (kurum cümlesi) -->
+<section class="krem alinti" id="kurum" data-acik>
+  <header class="bas"><span class="cizgi"></span><p class="mikro">✦ KURUMSAL</p><p class="sira">05 / 05</p><p class="oklar"></p></header>
+  <div class="alinti-ic">
+    <img src="img/kurum-gri.jpg" alt="Özkaymak otobüsü, arkadan" loading="lazy">
+    <div>
+      <span class="tirnak">″</span>
+      <p class="alinti-yazi" id="alintiYazi">1960'LI YILLARDA KONYA'DA KARAYOLU YOLCU TAŞIMACILIĞIYLA YOLA ÇIKTIK. BUGÜN SEYAHATİ VE KONAKLAMAYI AYNI ÇATI ALTINDA SUNUYORUZ.</p>
+      <p class="imza">ÖZKAYMAK TURİZM</p>
+      <p class="imza-alt">Konya Şehirlerarası Otobüs Terminali No: 23-24, Selçuklu</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Footer: yol fotoğrafı + dev ad -->
+<footer class="alt" id="iletisim">
+  <img class="alt-foto" src="img/yol.jpg" alt="" aria-hidden="true">
+  <div class="alt-bilgi">
+    <div><p class="mikro">✦ İLETİŞİM</p><p><a href="tel:4444206">444 42 06</a></p><p>WhatsApp 0549 620 06 42</p><p>seyahat@ozkaymak.com.tr</p></div>
+    <div><p class="mikro">✦ SAYFALAR</p><p>Online İşlemler · Kampanyalar</p><p>Kurumsal · Seyahat Bilgileri</p><p>Oteller · İletişim</p></div>
+    <div><p class="mikro">✦ DEMO</p><p>Varyasyon 5 · sunum taslağı</p><p>Formlar çalışmaz, satış yapılmaz.</p></div>
+  </div>
+  <p class="dev-ad" aria-label="Özkaymak">Özkaymak</p>
+</footer>
+</main>
+
+<script src="js/koltuklar.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
