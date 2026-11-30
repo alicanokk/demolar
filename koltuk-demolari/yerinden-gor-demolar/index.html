@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Yerinden gör</title>
+<meta name="description" content="Müşteriniz koltuğu, odayı ya da masayı seçsin. Kamera oraya insin, görünüm canlı 3D'de açılsın. Otobüs, otel, düğün salonu, sinema, arena, restoran ve emlak için.">
+<meta name="theme-color" content="#0b0b12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230b0b12%27/%3E%3Crect x=%279%27 y=%279%27 width=%2714%27 height=%2714%27 rx=%273%27 fill=%27%23f2c230%27/%3E%3C/svg%3E">
+<meta property="og:title" content="Yerinden gör">
+<meta property="og:description" content="Koltuğunu seç. Oradan gör. Seçilen yerden canlı 3D görünüm.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0b12; --bg2:#10101a; --ink:#f4f1ea; --mut:#a09eac; --acc:#f2c230; --blu:#1f5fd6; --org:#c8643a;
+  --line:rgba(255,255,255,.1); --card:rgba(18,18,30,.72);
+  --gut:clamp(16px,4vw,48px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+img,svg{display:block;max-width:100%}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 var(--gut)}
+.etiket{font-size:12px;font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:var(--acc)}
+h2{font-size:clamp(30px,5.2vw,60px);line-height:1;font-weight:800;letter-spacing:-.025em;margin-top:14px}
+.lead{color:var(--mut);font-size:clamp(15px,1.5vw,18px);max-width:620px;margin-top:16px}
+section{position:relative}
+.bolum{padding:clamp(64px,10vw,130px) 0}
+
+/* ---------- üst çubuk ---------- */
+#ust{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .35s,border-color .35s;border-bottom:1px solid transparent}
+#ust.dolu{background:rgba(11,11,18,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line)}
+#ust .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+#marka{font-weight:800;letter-spacing:.3em;font-size:13px;text-transform:uppercase;white-space:nowrap}
+#marka i{display:inline-block;width:9px;height:9px;background:var(--acc);border-radius:2px;margin-right:10px;transform:translateY(-1px)}
+#menu{display:flex;gap:28px;font-size:13px;color:var(--mut)}
+#menu a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:14px;padding:14px 22px;font-weight:700;font-size:15px;cursor:pointer;transition:transform .2s,background .2s,border-color .2s;white-space:nowrap;min-height:48px}
+.btn.sari{background:var(--acc);color:#111}
+.btn.sari:hover{transform:translateY(-2px);background:#ffd24a}
+.btn.cam{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18)}
+.btn.cam:hover{background:rgba(255,255,255,.13)}
+.btn.kucuk{padding:10px 16px;font-size:13px;min-height:40px;border-radius:11px}
+.btn svg{width:18px;height:18px}
+
+/* ---------- kahraman ---------- */
+#kahraman{min-height:100vh;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden;isolation:isolate}
+#hero3d{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block;background:#07070d}
+#kahraman::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(7,7,13,.55) 0,rgba(7,7,13,0) 22%,rgba(7,7,13,0) 42%,rgba(7,7,13,.78) 78%,var(--bg) 100%),
+             linear-gradient(90deg,rgba(7,7,13,.7) 0,rgba(7,7,13,0) 62%)}
+body.no3d #hero3d,body.no3d .chip{display:none}
+body.no3d #kahraman{background:radial-gradient(900px 500px at 70% 30%,rgba(31,95,214,.35),transparent 70%),radial-gradient(700px 400px at 20% 80%,rgba(242,194,48,.12),transparent 70%),#07070d}
+#kahraman .wrap{padding-bottom:clamp(28px,6vh,64px);padding-top:110px;position:relative}
+#kh1{font-size:clamp(42px,8.4vw,112px);line-height:.92;font-weight:800;letter-spacing:-.035em;max-width:11ch}
+#kh1 em{font-style:normal;color:var(--acc)}
+#kalt{color:#cfcdd8;font-size:clamp(16px,1.7vw,20px);max-width:540px;margin-top:22px}
+#kbtn{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.chip{position:absolute;right:var(--gut);top:84px;z-index:3;background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;padding:12px 16px;min-width:220px;pointer-events:none}
+.chip .a{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.chip .b{font-weight:800;font-size:16px;margin-top:3px;letter-spacing:.01em}
+.chip .c{display:flex;gap:5px;margin-top:10px}
+.chip .c i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.14);transition:background .4s}
+.chip .c i.on{background:var(--acc)}
+.kaydir{position:absolute;right:var(--gut);bottom:clamp(28px,6vh,64px);font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--mut);writing-mode:vertical-rl;display:flex;align-items:center;gap:12px}
+.kaydir::after{content:"";width:1px;height:46px;background:linear-gradient(var(--mut),transparent)}
+
+/* ---------- LED şerit ---------- */
+.serit{overflow:hidden;background:var(--acc);color:#111;border-block:1px solid #000;white-space:nowrap}
+.serit div{display:inline-block;padding:13px 0;font-weight:800;letter-spacing:.2em;font-size:13px;text-transform:uppercase;animation:kay 38s linear infinite}
+.serit span{margin:0 26px}
+.serit span::after{content:"•";margin-left:52px}
+@keyframes kay{to{transform:translateX(-50%)}}
+
+/* ---------- mekân kartları ---------- */
+#mekanlar .ust{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.kartlar{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px}
+.kart{position:relative;background:linear-gradient(160deg,var(--bg2),#0d0d16);border:1px solid var(--line);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:14px;min-height:300px;transition:transform .3s,border-color .3s,background .3s;overflow:hidden}
+.kart:hover{transform:translateY(-4px);border-color:rgba(242,194,48,.55)}
+.kart .res{height:148px;border-radius:14px;background:radial-gradient(120% 100% at 50% 0,rgba(31,95,214,.22),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;color:#8d92b3;overflow:hidden}
+.kart .res svg{width:100%;height:100%;padding:6px 8px;stroke-width:2.1;color:#c9cdf0;filter:drop-shadow(0 0 6px rgba(242,194,48,.18))}
+.kart .res .a{stroke:var(--acc);color:var(--acc)}
+.kart .res .f{fill:var(--acc);stroke:none}
+.kart .res .g{fill:rgba(205,210,255,.34);stroke:none}
+.kart h3{font-size:19px;font-weight:800;letter-spacing:-.01em}
+.kart .tx{flex:1}
+.kart p{color:var(--mut);font-size:14px}
+.kart .ac{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;color:var(--acc)}
+.kart .ac span{transition:transform .25s}
+.kart:hover .ac span{transform:translateX(5px)}
+.kart > a.tum::after{content:"";position:absolute;inset:0;z-index:1}
+.kart .ikinci{position:relative;z-index:2;font-size:12px;color:var(--mut);border-bottom:1px dashed rgba(255,255,255,.3);align-self:flex-start}
+.kart .ikinci:hover{color:var(--ink)}
+.kart.son{background:transparent;border:1px dashed rgba(255,255,255,.22);justify-content:center}
+.kart.son h3{font-size:22px}
+.not{color:var(--mut);font-size:13px;margin-top:20px}
+
+/* ---------- fark ---------- */
+#fark{background:linear-gradient(180deg,var(--bg),#0d0d17 50%,var(--bg))}
+.kiyas{margin-top:48px;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--bg2)}
+.kr{display:grid;grid-template-columns:1.05fr 1fr 1fr 1.25fr;border-top:1px solid var(--line)}
+.kr:first-child{border-top:0}
+.kr > div{padding:20px 22px;font-size:14.5px;color:var(--mut)}
+.kr > div:first-child{color:var(--ink);font-weight:700}
+.kr.bas > div{font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:var(--mut);padding-block:18px}
+.kr > .biz{background:linear-gradient(180deg,rgba(242,194,48,.1),rgba(242,194,48,.04));color:var(--ink);border-left:1px solid rgba(242,194,48,.35)}
+.kr.bas > .biz{color:var(--acc)}
+.fark-not{margin-top:22px;color:var(--mut);font-size:14px;max-width:700px}
+
+/* ---------- nasıl ---------- */
+.adimlar{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:48px;counter-reset:ad}
+.adim{background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:24px;position:relative;overflow:hidden}
+.adim .no{font-size:76px;font-weight:800;line-height:.8;color:transparent;-webkit-text-stroke:1px rgba(242,194,48,.7);letter-spacing:-.04em}
+.adim h3{font-size:22px;margin-top:20px;font-weight:800;letter-spacing:-.01em}
+.adim p{color:var(--mut);font-size:15px;margin-top:8px}
+.adim .res{height:130px;margin-top:20px;border-radius:14px;background:radial-gradient(120% 100% at 50% 0,rgba(31,95,214,.2),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center}
+.adim .res svg{width:100%;height:100%;padding:10px 16px}
+.adim .a{stroke:var(--acc)}
+.adim .f{fill:var(--acc)}
+.nabiz{animation:nb 1.8s ease-in-out infinite}
+@keyframes nb{50%{opacity:.35}}
+.ucus{stroke-dasharray:6 6;animation:ak 1.4s linear infinite}
+@keyframes ak{to{stroke-dashoffset:-24}}
+
+/* ---------- fiyat ---------- */
+#fiyat{padding:0}
+.fiyat-kutu{border:1px solid rgba(242,194,48,.4);border-radius:28px;padding:clamp(28px,5vw,64px);background:radial-gradient(900px 300px at 100% 0,rgba(242,194,48,.14),transparent 70%),var(--bg2);display:grid;grid-template-columns:1.3fr 1fr;gap:28px;align-items:center}
+.fiyat-kutu .buyuk{font-size:clamp(34px,6vw,76px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.fiyat-kutu .buyuk b{color:var(--acc)}
+.fiyat-kutu p{color:var(--mut);font-size:14.5px}
+.fiyat-kutu .sag{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.kucuk-yazi{font-size:12.5px;color:var(--mut);opacity:.9}
+
+/* ---------- sss ---------- */
+.sss{margin-top:40px;max-width:820px}
+details{border-top:1px solid var(--line)}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:20px 0;font-weight:700;font-size:17px;display:flex;justify-content:space-between;gap:20px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:26px;font-weight:400;color:var(--acc);transition:transform .25s;line-height:1}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--mut);padding:0 0 22px;max-width:640px;font-size:15px}
+
+/* ---------- iletişim ---------- */
+#iletisim{background:radial-gradient(800px 420px at 80% 100%,rgba(31,95,214,.22),transparent 70%),var(--bg)}
+.il{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(28px,5vw,72px);align-items:start}
+.sec{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.sec button{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:10px 15px;font-size:14px;cursor:pointer;min-height:44px;transition:all .2s}
+.sec button:hover{border-color:rgba(255,255,255,.4)}
+.sec button[aria-pressed="true"]{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}
+.mesaj{background:#0f2a22;border:1px solid rgba(255,255,255,.08);border-radius:18px 18px 18px 4px;padding:16px 18px;font-size:15px;color:#e6f3ee;margin-top:22px;max-width:440px}
+.mesaj small{display:block;margin-top:8px;color:#8db3a6;font-size:11.5px}
+.il .sag .btn{width:100%;max-width:440px;margin-top:16px;font-size:17px;padding:18px 24px}
+.imza{margin-top:26px;color:var(--mut);font-size:14px}
+.imza b{color:var(--ink)}
+.sag h3{font-size:clamp(22px,3vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.sag > p{color:var(--mut);margin-top:12px;font-size:15px;max-width:440px}
+
+footer{border-top:1px solid var(--line);padding:30px 0 calc(30px + env(safe-area-inset-bottom));color:var(--mut);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* mobil sabit şerit */
+#mbar{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px var(--gut) calc(10px + env(safe-area-inset-bottom));background:rgba(11,11,18,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);transform:translateY(110%);transition:transform .35s;display:none}
+#mbar.ac{transform:none}
+#mbar .btn{width:100%}
+
+/* açılış animasyonu */
+html.js .rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+html.js .rv.in{opacity:1;transform:none}
+
+/* ---------- tablet ---------- */
+@media (max-width:1100px){
+  .kartlar{grid-template-columns:repeat(2,1fr)}
+  .kr{grid-template-columns:1fr 1fr 1fr 1.3fr}
+}
+@media (max-width:900px){
+  #menu{display:none}
+  .fiyat-kutu,.il{grid-template-columns:1fr}
+  .adimlar{grid-template-columns:1fr}
+  .kaydir{display:none}
+}
+/* ---------- telefon ---------- */
+@media (max-width:700px){
+  #ust .wrap{height:58px}
+  #marka{font-size:12px;letter-spacing:.22em}
+  #kahraman .wrap{padding-top:150px;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
+  #kh1{font-size:clamp(46px,14.5vw,70px)}
+  .chip{top:70px;left:var(--gut);right:var(--gut);min-width:0;padding:10px 14px}
+  .chip .b{font-size:15px}
+  #kbtn .btn{flex:1 1 100%}
+  .kartlar{grid-template-columns:1fr;gap:12px;margin-top:32px}
+  .kart{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:16px}
+  .kart .res{width:116px;height:92px;flex:none}
+  .kart .ikinci{width:100%;align-self:auto;padding-bottom:2px}
+  .kart .res svg{padding:3px 4px}
+  .kart .tx{flex:1;min-width:0}
+  .kart .ac{width:100%}
+  .kart h3{font-size:18px}
+  .kart.son{flex-direction:column;align-items:flex-start}
+  .kiyas{border:0;background:none;display:flex;flex-direction:column;gap:12px;overflow:visible}
+  .kr.bas{display:none}
+  .kr{display:block;border:1px solid var(--line);border-radius:18px;background:var(--bg2);overflow:hidden}
+  .kr > div{padding:12px 16px;font-size:14px}
+  .kr > div:first-child{padding-top:16px;font-size:15px}
+  .kr > div[data-e]::before{content:attr(data-e);display:block;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#7c7a8a;font-weight:800;margin-bottom:3px}
+  .kr > .biz{border-left:0;border-top:1px solid rgba(242,194,48,.35)}
+  .kr > .biz::before{color:var(--acc)!important}
+  .adim{padding:20px}
+  .sec button{flex:1 1 auto}
+  #mbar{display:block}
+  footer{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  html.js .rv{opacity:1;transform:none;transition:none}
+  .serit div,.nabiz,.ucus{animation:none}
+}
+</style>
+</head>
+<body>
+
+<header id="ust"><div class="wrap">
+  <a id="marka" href="#"><i></i>Yerinden gör</a>
+  <nav id="menu" aria-label="Sayfa bölümleri"><a href="#mekanlar">Mekânlar</a><a href="#fark">Farkı</a><a href="#nasil">Nasıl çalışır</a><a href="#fiyat">Fiyat</a><a href="#sss">Sorular</a></nav>
+  <a class="btn sari kucuk" data-wa="nav" href="https://wa.me/{TELEFON}" rel="noopener">WhatsApp'tan yaz</a>
+</div></header>
+
+<main>
+<!-- ================= KAHRAMAN ================= -->
+<section id="kahraman" aria-label="Yerinden gör">
+  <canvas id="hero3d" aria-hidden="true"></canvas>
+  <div class="chip" aria-hidden="true">
+    <div class="a" id="chA">Plan görünümü</div>
+    <div class="b" id="chB">Yerini seç</div>
+    <div class="c"><i class="on"></i><i></i><i></i></div>
+  </div>
+  <div class="wrap">
+    <h1 id="kh1">Koltuğunu seç. <em>Oradan gör.</em></h1>
+    <p id="kalt">Müşteriniz koltuğu, odayı ya da masayı seçsin. Kamera oraya insin, görünüm canlı 3D'de açılsın.</p>
+    <div id="kbtn">
+      <a class="btn sari" href="#mekanlar">Demoyu aç</a>
+      <a class="btn cam" data-wa="hero" href="https://wa.me/{TELEFON}" rel="noopener">WhatsApp'tan yaz</a>
+    </div>
+  </div>
+  <div class="kaydir" aria-hidden="true">Kaydır</div>
+</section>
+
+<div class="serit" aria-hidden="true"><div id="serit"></div></div>
+
+<!-- ================= MEKÂNLAR ================= -->
+<section id="mekanlar" class="bolum"><div class="wrap">
+  <div class="ust">
+    <div class="rv">
+      <div class="etiket">Mekânlar</div>
+      <h2>Hangi mekânda<br>satıyorsunuz?</h2>
+      <p class="lead">Her kartta çalışan bir demo var. Bir yere dokunun, kamera oraya insin.</p>
+    </div>
+  </div>
+  <div class="kartlar" id="kartlar"></div>
+  <p class="not rv">Bunlar örnek tasarımlardır. Sizin işletmenize, kendi renkleriniz ve kendi adınızla özel kurulur.</p>
+</div></section>
+
+<!-- ================= FARK ================= -->
+<section id="fark" class="bolum"><div class="wrap">
+  <div class="rv">
+    <div class="etiket">360° fotoğraftan farkı</div>
+    <h2>Gezdirmiyoruz.<br>Seçtiriyoruz.</h2>
+    <p class="lead">360° tur, mekânı baştan sona gösterir. Müşteri ise çoğu zaman tek bir şey bilmek ister: oturacağım yerden ne görürüm?</p>
+  </div>
+  <div class="kiyas rv" role="table" aria-label="Karşılaştırma">
+    <div class="kr bas" role="row"><div role="columnheader"></div><div role="columnheader">360° fotoğraf turu</div><div role="columnheader">2B koltuk planı</div><div class="biz" role="columnheader">Yerinden gör</div></div>
+    <div class="kr" role="row"><div role="rowheader">Müşteri ne yapar?</div><div data-e="360° fotoğraf turu">Çekim noktalarından birine geçer, etrafına bakar.</div><div data-e="2B koltuk planı">Boş bir kareye dokunur.</div><div class="biz" data-e="Yerinden gör">Kendi yerini seçer. Kamera oraya iner.</div></div>
+    <div class="kr" role="row"><div role="rowheader">Ne görür?</div><div data-e="360° fotoğraf turu">Fotoğrafın çekildiği yerden görünümü.</div><div data-e="2B koltuk planı">Numara ve renk. Manzara yok.</div><div class="biz" data-e="Yerinden gör">Seçtiği yerden canlı 3D görünümü, döndürerek.</div></div>
+    <div class="kr" role="row"><div role="rowheader">Yeri kim seçer?</div><div data-e="360° fotoğraf turu">Çekimi yapan. Yalnız çekilen yerler vardır.</div><div data-e="2B koltuk planı">Müşteri seçer, ama neyi seçtiğini bilmez.</div><div class="biz" data-e="Yerinden gör">Müşteri seçer, neyi seçtiğini görür.</div></div>
+    <div class="kr" role="row"><div role="rowheader">Nasıl hazırlanır?</div><div data-e="360° fotoğraf turu">Mekânda fotoğraf çekimi gerekir.</div><div data-e="2B koltuk planı">Düz bir çizim.</div><div class="biz" data-e="Yerinden gör">Mekânınız kodla 3D modellenir. Çekim ekibi gerekmez.</div></div>
+  </div>
+  <p class="fark-not rv">360° tur kötü bir şey değil, mekânı tanıtmak için güzel. «Yerinden gör» ise satış anına, yani «bunu seçiyorum» ana odaklanır.</p>
+</div></section>
+
+<!-- ================= NASIL ================= -->
+<section id="nasil" class="bolum" style="padding-top:0"><div class="wrap">
+  <div class="rv">
+    <div class="etiket">Nasıl çalışır</div>
+    <h2>Üç adımda,<br>müşterinin gözünden.</h2>
+  </div>
+  <div class="adimlar">
+    <article class="adim rv">
+      <div class="no">1</div>
+      <h3>Yerini seçer</h3>
+      <p>Planda koltuğa, odaya ya da masaya dokunur.</p>
+      <div class="res"><svg viewBox="0 0 200 110" fill="none" stroke="#8d92b3" stroke-width="1.5" aria-hidden="true">
+        <g id="s1"></g>
+      </svg></div>
+    </article>
+    <article class="adim rv">
+      <div class="no">2</div>
+      <h3>Kamera oraya iner</h3>
+      <p>Kuşbakışı plan kapanır, kamera seçilen yere süzülür.</p>
+      <div class="res"><svg viewBox="0 0 200 110" fill="none" stroke="#8d92b3" stroke-width="1.5" aria-hidden="true">
+        <rect x="14" y="62" width="172" height="34" rx="6" opacity=".5"/>
+        <path class="a ucus" d="M40 12 C 80 12, 70 58, 126 78" stroke-width="2"/>
+        <circle class="f" cx="40" cy="12" r="5" stroke="none"/>
+        <rect class="f nabiz" x="120" y="73" width="12" height="12" rx="3" stroke="none"/>
+      </svg></div>
+    </article>
+    <article class="adim rv">
+      <div class="no">3</div>
+      <h3>Oradan görür</h3>
+      <p>Görünüm canlı 3D'de açılır. Müşteri etrafına bakar, sonra karar verir.</p>
+      <div class="res"><svg viewBox="0 0 200 110" fill="none" stroke="#8d92b3" stroke-width="1.5" aria-hidden="true">
+        <rect x="46" y="14" width="108" height="42" rx="4" class="a" stroke-width="2"/>
+        <path d="M46 56 L14 98 M154 56 L186 98 M46 14 L14 4 M154 14 L186 4" opacity=".5"/>
+        <rect x="20" y="84" width="38" height="20" rx="6" opacity=".7"/><rect x="142" y="84" width="38" height="20" rx="6" opacity=".7"/>
+        <path class="a nabiz" d="M82 35 h36 M100 27 v16" stroke-width="2"/>
+      </svg></div>
+    </article>
+  </div>
+</div></section>
+
+<!-- ================= FİYAT ================= -->
+<section id="fiyat" class="bolum" style="padding-top:0"><div class="wrap">
+  <div class="fiyat-kutu rv">
+    <div>
+      <div class="etiket">Kurulum fiyatı</div>
+      <div class="buyuk" style="margin-top:16px"><b>45.000 TL</b>'den başlayan</div>
+      <p style="margin-top:18px;max-width:520px">Kesin teklif, mekânın büyüklüğüne ve kaç düzen istediğinize göre verilir. Fiyatlar KDV hariçtir. Siteniz de pakete dahildir.</p>
+    </div>
+    <div class="sag">
+      <a class="btn sari" data-wa="fiyat" href="https://wa.me/{TELEFON}" rel="noopener">Teklif iste</a>
+      <p class="kucuk-yazi">Pilot dönemde ilk 2 işletmeye özel fiyat var. Karşılığında yazılı izninizle kısa bir vaka videosu çekeriz. Satış sonucu vaat etmiyoruz. Kurulumda bir hata çıkarsa teslimden sonra da düzeltiriz.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- ================= SSS ================= -->
+<section id="sss" class="bolum"><div class="wrap">
+  <div class="rv"><div class="etiket">Sıkça sorulanlar</div><h2>Kısa cevaplar</h2></div>
+  <div class="sss rv">
+    <details><summary>Bilet sistemime bağlanır mı?</summary><p>Bazı sistemlerde mümkün olabilir. Önce sisteminize bakarız, sonra söyleriz. Şimdilik kendi sitenizde koltuk seçimi ve görünüm olarak kuruyoruz.</p></details>
+    <details><summary>Telefonda çalışır mı?</summary><p>Evet. Müşteriler çoğu zaman telefondan bakıyor, bu yüzden önce telefon için tasarlanır. Demolar telefondan da açılır.</p></details>
+    <details><summary>Fotoğraf çekimi gerekiyor mu?</summary><p>Hayır. Mekânınız ölçülerine ve renklerinize göre kodla 3D modellenir. Elinizde plan ya da birkaç fotoğraf varsa işimiz kolaylaşır.</p></details>
+    <details><summary>Satışlarım artar mı?</summary><p>Bunu vaat edemeyiz, satış sayısı işletmenize ve fiyatlarınıza bağlı. Kurulumda bir hata çıkarsa düzeltiriz. İlk işlerde sonuçları birlikte ölçeriz.</p></details>
+  </div>
+</div></section>
+
+<!-- ================= İLETİŞİM ================= -->
+<section id="iletisim" class="bolum"><div class="wrap il">
+  <div class="rv">
+    <div class="etiket">Başlayalım</div>
+    <h2>Mekânınıza<br>birlikte bakalım.</h2>
+    <p class="lead">Mekân türünüzü seçin, WhatsApp'ta mesajınız hazır gelsin. Form yok, kayıt yok.</p>
+    <div class="sec" id="sec" role="group" aria-label="Mekân türü"></div>
+  </div>
+  <div class="sag rv">
+    <h3>Mesajınız hazır</h3>
+    <div class="mesaj"><span id="msj"></span><small>Göndermeden önce istediğiniz gibi değiştirebilirsiniz.</small></div>
+    <a class="btn sari" id="waBuyuk" data-wa="iletisim" href="https://wa.me/{TELEFON}" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 1.8.8 2.5.8 3.4.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.2-.3-.2-.6-.4z"/></svg>WhatsApp'tan yaz</a>
+    <p class="imza"><b>Alican Ok</b> · {TELEFON}<br>İstemezseniz «HAYIR» yazmanız yeterli, bir daha yazmam.</p>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><div>Yerinden gör · Alican Ok</div><div>Sayfadaki demolar örnek tasarımdır. Mekân adları ve fiyatlar kurgusaldır.</div></div></footer>
+
+<div id="mbar"><a class="btn sari" data-wa="mbar" href="https://wa.me/{TELEFON}" rel="noopener">WhatsApp'tan yaz</a></div>
+
+<script>document.documentElement.classList.add('js')</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+/* =====================================================================
+   YERİNDEN GÖR · tanıtım sayfası
+   Kahramanda canlı 3D: kuşbakışı plan -> koltuğa iniş -> koltuktan görünüm.
+   Görsel yok: her şey kodla çizilir (lisans sorunu yok).
+   ===================================================================== */
+const TELEFON = '{TELEFON}';            // gerçek numara gelince tek yerden değişir (905xxxxxxxxx)
+const DEMO = 'yerinden-gor/index.html?tur=';   // aynı klasörde, yayında da çalışır
+
+/* ---------- WhatsApp bağlantıları ---------- */
+const kaynak = (new URLSearchParams(location.search).get('kaynak')||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,30);
+let secilenTur = '';
+function mesajMetni(){
+  let t = 'Merhaba, Yerinden gör hakkında bilgi almak istiyorum.';
+  if(secilenTur) t += ' Mekân türü: '+secilenTur+'.';
+  if(kaynak) t += ' ('+kaynak+')';
+  return t;
+}
+function waGuncelle(){
+  const url = 'https://wa.me/'+TELEFON+'?text='+encodeURIComponent(mesajMetni());
+  document.querySelectorAll('[data-wa]').forEach(a=>a.href=url);
+  const m=document.getElementById('msj'); if(m) m.textContent = mesajMetni();
+}
+
+/* ---------- şerit ---------- */
+(function(){
+  const t = ['Koltuğundan gör','Odandan gör','Masandan gör','Yerinden gör'];
+  let s=''; for(let i=0;i<16;i++) s += '<span>'+t[i%t.length]+'</span>';
+  document.getElementById('serit').innerHTML = s;
+})();
+
+/* ---------- mekân kartları ---------- */
+const S = (inner)=>'<svg viewBox="0 0 160 100" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+inner+'</svg>';
+const IKON = {
+  otobus(){
+    let s='<rect x="8" y="22" width="144" height="56" rx="12"/><circle cx="24" cy="38" r="5"/><path d="M36 50h108" stroke-dasharray="2 5" opacity=".5"/>';
+    for(let i=0;i<8;i++){const x=42+i*13; s+='<rect class="g" x="'+x+'" y="29" width="9" height="10" rx="2"/><rect class="g" x="'+x+'" y="60" width="9" height="10" rx="2"/>'; if(i!==5) s+='<rect class="g" x="'+x+'" y="40" width="9" height="0"/>';}
+    s+='<rect class="f" x="'+(42+5*13)+'" y="60" width="9" height="10" rx="2"/>';
+    return S(s);
+  },
+  otel(){
+    return S('<rect x="26" y="18" width="108" height="66" rx="6"/><rect x="36" y="44" width="52" height="32" rx="5"/><rect class="g" x="40" y="48" width="14" height="10" rx="3"/><rect class="g" x="58" y="48" width="14" height="10" rx="3"/><path class="a" d="M96 18h28" stroke-width="3"/><path class="a" d="M100 14L90 3M110 14v-12M120 14l10-11" opacity=".8"/><rect x="100" y="60" width="26" height="16" rx="3" opacity=".5"/>');
+  },
+  dugun(){
+    let s='<rect class="a" x="54" y="6" width="52" height="10" rx="3"/><circle cx="80" cy="52" r="15" class="a" stroke-dasharray="3 4"/>';
+    const pts=[[34,40],[34,66],[126,40],[126,66],[56,86],[80,90],[104,86],[48,26],[112,26]];
+    pts.forEach((p,i)=>{s+= i===3? '<circle class="f" cx="'+p[0]+'" cy="'+p[1]+'" r="7"/>' : '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7"/>';});
+    return S(s);
+  },
+  sinema(){
+    let s='<path class="a" d="M30 12 Q80 4 130 12" stroke-width="3"/>';
+    for(let r=0;r<4;r++){ const rad=26+r*15; for(let k=-4;k<=4;k++){ const a=k*0.17; const x=80+Math.sin(a)*rad*1.55, y=34+Math.cos(a)*rad*0.78+r*3; s+= (r===2&&k===0)? '<rect class="f" x="'+(x-3.5)+'" y="'+(y-3.5)+'" width="7" height="7" rx="2"/>' : '<rect class="g" x="'+(x-3.5)+'" y="'+(y-3.5)+'" width="7" height="7" rx="2"/>'; } }
+    return S(s);
+  },
+  arena(){
+    let s='<ellipse cx="80" cy="50" rx="72" ry="42"/><ellipse cx="80" cy="50" rx="58" ry="31"/><ellipse cx="80" cy="50" rx="44" ry="21" opacity=".6"/><rect class="a" x="58" y="40" width="44" height="20" rx="4"/><path d="M80 8v8M80 84v8M8 50h8M144 50h8" opacity=".5"/>';
+    s+='<path class="f" d="M118 20 l9 4 -4 9 -9 -4z" stroke="none"/>';
+    return S(s);
+  },
+  restoran(){
+    let s='<path d="M12 8v84" class="a" stroke-width="3"/>';
+    const tb=[[52,28],[100,28],[52,70],[100,70]];
+    tb.forEach((p,i)=>{ s+='<rect '+(i===2?'class="a" ':'')+'x="'+(p[0]-11)+'" y="'+(p[1]-8)+'" width="22" height="16" rx="3"/>'+
+      '<rect class="g" x="'+(p[0]-8)+'" y="'+(p[1]-16)+'" width="6" height="5" rx="1"/><rect class="g" x="'+(p[0]+2)+'" y="'+(p[1]-16)+'" width="6" height="5" rx="1"/>'+
+      '<rect class="g" x="'+(p[0]-8)+'" y="'+(p[1]+11)+'" width="6" height="5" rx="1"/><rect class="g" x="'+(p[0]+2)+'" y="'+(p[1]+11)+'" width="6" height="5" rx="1"/>'; });
+    s+='<circle class="f" cx="142" cy="50" r="6"/><path d="M130 36h24v28h-24z" opacity=".5"/>';
+    return S(s);
+  },
+  emlak(){
+    return S('<rect x="14" y="10" width="132" height="80" rx="4"/><path d="M14 52h60M74 10v42M100 52v38M100 70h46M44 52v14"/><rect class="g" x="16" y="12" width="56" height="38" rx="3" style="fill:rgba(242,194,48,.22)"/><path class="a" d="M20 10h40" stroke-width="3"/><path d="M74 36a10 10 0 0 0-10 10" opacity=".6"/><circle class="f" cx="42" cy="30" r="4"/>');
+  },
+  diger(){ return ''; }
+};
+const KARTLAR = [
+  {id:'otobus', ad:'Otobüs', yazi:'Koltuğa dokun, camdan yolu gör.', href:'otobus/', etiket:'Otobüs firmaları'},
+  {id:'otel',   ad:'Otel', yazi:'Odayı seç, pencereden manzarayı gör.', href:'otel/', etiket:'Oteller'},
+  {id:'dugun',  ad:'Düğün salonu', yazi:'Masayı seç, sahneyi ve pisti oradan gör.', href:'dugun/', etiket:'Düğün salonları'},
+  {id:'sinema', ad:'Sinema ve tiyatro', yazi:'Koltuğu seç, perdeyi ya da sahneyi oradan gör.', href:DEMO+'sinema', ek:{ad:'Tiyatro demosu', href:DEMO+'tiyatro'}},
+  {id:'arena',  ad:'Arena ve tribün', yazi:'Tribünü seç, sahayı oturacağın yerden gör.', href:DEMO+'arena'},
+  {id:'restoran', ad:'Restoran', yazi:'Masayı seç, ocak başını ya da pencereyi gör.', href:DEMO+'restoran'},
+  {id:'emlak',  ad:'Emlak', yazi:'Odayı seç, içeri gir, pencereden bak.', href:DEMO+'emlak'}
+];
+(function(){
+  const k = document.getElementById('kartlar'); let h='';
+  KARTLAR.forEach(c=>{
+    h += '<article class="kart rv"><div class="res">'+IKON[c.id]()+'</div><div class="tx"><h3>'+c.ad+'</h3><p>'+c.yazi+'</p></div>'+
+         (c.ek? '<a class="ikinci" href="'+c.ek.href+'" target="_blank" rel="noopener">'+c.ek.ad+'</a>' : '')+
+         '<div class="ac"><a class="tum" href="'+c.href+'" target="_blank" rel="noopener" data-demo="'+c.id+'" aria-label="'+c.ad+' demosunu aç">Demoyu aç</a><span aria-hidden="true">→</span></div></article>';
+  });
+  h += '<article class="kart son rv"><div class="tx"><h3>Başka bir mekân mı?</h3><p>Spor salonu, konser alanı, kamp, kurs, yat... Yazın, demosunu birlikte kuralım.</p></div><div class="ac"><a class="tum" data-wa="kart" href="https://wa.me/{TELEFON}" rel="noopener">WhatsApp\'tan yaz</a><span aria-hidden="true">→</span></div></article>';
+  k.innerHTML = h;
+})();
+
+/* ---------- 1. adım küçük plan ---------- */
+(function(){
+  let s='';
+  for(let r=0;r<4;r++) for(let c=0;c<9;c++){
+    const x=26+c*17, y=18+r*20, secili=(r===1&&c===5);
+    s += '<rect '+(secili?'class="f nabiz" stroke="none"':'fill="rgba(255,255,255,.1)" stroke="none"')+' x="'+x+'" y="'+y+'" width="11" height="11" rx="3"/>';
+  }
+  document.getElementById('s1').innerHTML = s + '<path class="a" d="M118 56 l7 18 3 -7 7 -2z" stroke-width="2" fill="rgba(242,194,48,.25)"/>';
+})();
+
+/* ---------- iletişim: mekân türü ---------- */
+(function(){
+  const turler = ['Otobüs','Otel','Düğün salonu','Sinema / tiyatro','Arena','Restoran','Emlak','Başka'];
+  const kutu = document.getElementById('sec');
+  turler.forEach(t=>{
+    const b=document.createElement('button'); b.type='button'; b.textContent=t; b.setAttribute('aria-pressed','false');
+    b.onclick=()=>{ const ac=b.getAttribute('aria-pressed')==='true'; [...kutu.children].forEach(x=>x.setAttribute('aria-pressed','false')); b.setAttribute('aria-pressed', ac?'false':'true'); secilenTur = ac?'':t; waGuncelle(); };
+    kutu.appendChild(b);
+  });
+  waGuncelle();
+})();
+
+/* ---------- açılışta belirme, üst çubuk, mobil şerit ---------- */
+(function(){
+  const rv=[...document.querySelectorAll('.rv')];
+  if(!('IntersectionObserver' in window)){ rv.forEach(e=>e.classList.add('in')); }
+  else{
+    const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} }),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+    rv.forEach((e,i)=>{ e.style.transitionDelay=((i%4)*70)+'ms'; io.observe(e); });
+  }
+  const ust=document.getElementById('ust'), mb=document.getElementById('mbar');
+  const f=()=>{ const y=scrollY; ust.classList.toggle('dolu', y>30); mb.classList.toggle('ac', y>innerHeight*.7); };
+  addEventListener('scroll',f,{passive:true}); f();
+})();
+
+/* =====================================================================
+   KAHRAMAN 3D
+   ===================================================================== */
+(function(){
+  const cvs=document.getElementById('hero3d');
+  const hero=document.getElementById('kahraman');
+  if(!window.THREE){ document.body.classList.add('no3d'); return; }
+  let renderer;
+  try{ renderer=new THREE.WebGLRenderer({canvas:cvs,antialias:true,powerPreference:'high-performance'}); }
+  catch(e){ document.body.classList.add('no3d'); return; }
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dar = ()=> innerWidth<=700;
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+  const scene=new THREE.Scene(); scene.background=new THREE.Color(0x07070d); scene.fog=new THREE.FogExp2(0x07070d,.012);
+  const camera=new THREE.PerspectiveCamera(52,1,.1,300);
+
+  /* --- ışık --- */
+  scene.add(new THREE.HemisphereLight(0x8fa6ff,0x120f1c,.55));
+  const L1=new THREE.PointLight(0x3d7bff,2.4,60,1.6); L1.position.set(-9,6,4); scene.add(L1);
+  const L2=new THREE.PointLight(0xffb347,2.0,60,1.6); L2.position.set(9,6,4); scene.add(L2);
+  const L3=new THREE.PointLight(0xffffff,.9,50,1.8); L3.position.set(0,12,12); scene.add(L3);
+
+  /* --- sahne --- */
+  const sahne=new THREE.Group(); scene.add(sahne);
+  const plat=new THREE.Mesh(new THREE.BoxGeometry(20,.8,7),new THREE.MeshStandardMaterial({color:0x14141f,roughness:.35,metalness:.4}));
+  plat.position.set(0,.4,-.5); sahne.add(plat);
+  // arka ekran
+  const ekC=document.createElement('canvas'); ekC.width=1024; ekC.height=420; const eg=ekC.getContext('2d');
+  function ekranCiz(){
+    const g=eg.createLinearGradient(0,0,1024,0); g.addColorStop(0,'#0e2a6e'); g.addColorStop(.5,'#2b1b6b'); g.addColorStop(1,'#7a3a12'); eg.fillStyle=g; eg.fillRect(0,0,1024,420);
+    for(let i=0;i<48;i++){ eg.fillStyle='rgba(255,255,255,'+(0.03+Math.random()*.08)+')'; eg.fillRect(i*22,0,3,420); }
+    const r=eg.createRadialGradient(512,330,10,512,330,420); r.addColorStop(0,'rgba(242,194,48,.85)'); r.addColorStop(.35,'rgba(242,194,48,.18)'); r.addColorStop(1,'rgba(242,194,48,0)'); eg.fillStyle=r; eg.fillRect(0,0,1024,420);
+    // yazı kanvasa sığar; telefonda daha dar tutulur ki sahne kadrajında kesilmesin
+    const YAZI='YERİNDEN GÖR', enGen = dar()?560:880; let fs = dar()?60:76; const ls = dar()?8:14;
+    eg.textAlign='center'; eg.textBaseline='middle'; eg.letterSpacing=ls+'px';
+    eg.font='800 '+fs+'px Inter,system-ui,sans-serif'; const yw=eg.measureText(YAZI).width;
+    if(yw>enGen){ fs=Math.floor(fs*enGen/yw); eg.font='800 '+fs+'px Inter,system-ui,sans-serif'; }
+    eg.fillStyle='#fff'; eg.fillText(YAZI,512+ls/2,190);
+    eg.fillStyle='rgba(255,255,255,.65)'; eg.font='600 '+(dar()?22:26)+'px Inter,system-ui,sans-serif'; eg.fillText('CANLI 3D',512,262);
+  ekT.needsUpdate=true; }
+  const ekT=new THREE.CanvasTexture(ekC); ekT.encoding=THREE.sRGBEncoding; ekranCiz();
+  const ekran=new THREE.Mesh(new THREE.PlaneGeometry(20,8.2),new THREE.MeshBasicMaterial({map:ekT,toneMapped:false}));
+  ekran.position.set(0,5,-4); sahne.add(ekran);
+  // ön LED bandı (dikişsiz: metin tam kanvas genişliğine oturur)
+  const bC=document.createElement('canvas'); bC.width=1024; bC.height=64; const bg=bC.getContext('2d');
+  const bT=new THREE.CanvasTexture(bC); bT.wrapS=THREE.RepeatWrapping; bT.repeat.set(2,1); bT.encoding=THREE.sRGBEncoding;
+  function bantCiz(){
+    const m='KOLTUĞUNDAN GÖR  •  ODANDAN GÖR  •  MASANDAN GÖR  •  ';
+    bg.fillStyle='#f2c230'; bg.fillRect(0,0,1024,64); bg.fillStyle='#111'; bg.textBaseline='middle';
+    bg.font='800 40px Inter,system-ui,sans-serif'; const w=bg.measureText(m).width; const fs=Math.floor(40*1024/w*10)/10;
+    bg.font='800 '+fs+'px Inter,system-ui,sans-serif'; bg.textAlign='left'; bg.fillText(m,0,34); bT.needsUpdate=true;
+  }
+  bantCiz();
+  const bant=new THREE.Mesh(new THREE.PlaneGeometry(20,.7),new THREE.MeshBasicMaterial({map:bT,toneMapped:false}));
+  bant.position.set(0,.5,3.01); sahne.add(bant);
+  // bandın iki ucu sönük biter: yazı ortasından kesilmiş gibi görünmez
+  const sC=document.createElement('canvas'); sC.width=64; sC.height=2; const sg=sC.getContext('2d');
+  const gr=sg.createLinearGradient(0,0,64,0); gr.addColorStop(0,'rgba(20,20,31,1)'); gr.addColorStop(.35,'rgba(20,20,31,.92)'); gr.addColorStop(1,'rgba(20,20,31,0)');
+  sg.fillStyle=gr; sg.fillRect(0,0,64,2);
+  const sT=new THREE.CanvasTexture(sC); sT.encoding=THREE.sRGBEncoding;
+  [-1,1].forEach(y=>{ const m=new THREE.Mesh(new THREE.PlaneGeometry(3.4,.7),new THREE.MeshBasicMaterial({map:sT,transparent:true,toneMapped:false,depthWrite:false}));
+    m.position.set(y*(10-1.7),.5,3.02); if(y>0) m.scale.x=-1; sahne.add(m); });
+  // ışık huzmeleri
+  const huzmeler=[];
+  [[-6,0x3d7bff],[-2,0xffffff],[2,0xffffff],[6,0xffb347]].forEach(([x,c],i)=>{
+    const m=new THREE.Mesh(new THREE.ConeGeometry(2.4,17,24,1,true),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.07,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+    m.geometry.translate(0,-8.5,0); m.position.set(x,15,-2); m.userData.f=i*1.7; scene.add(m); huzmeler.push(m);
+  });
+
+  /* --- tribün (kademeli) --- */
+  const SIRA=14, ADIM=.35, R0=12, ARALIK=1.15, AÇI=1.7;
+  const profil=[new THREE.Vector2(0,0),new THREE.Vector2(R0-.55,0)];
+  for(let i=0;i<SIRA;i++){ const r=R0+i*ARALIK, y=i*ADIM; profil.push(new THREE.Vector2(r-.55,y)); profil.push(new THREE.Vector2(r+.55,y)); }
+  profil.push(new THREE.Vector2(R0+(SIRA-1)*ARALIK+.55,(SIRA-1)*ADIM+4));
+  const kademe=new THREE.Mesh(new THREE.LatheGeometry(profil,48,-AÇI/2-.04,AÇI+.08),new THREE.MeshStandardMaterial({color:0x14141f,roughness:.9,metalness:.05,side:THREE.DoubleSide}));
+  scene.add(kademe);
+  const zemin=new THREE.Mesh(new THREE.CircleGeometry(60,48),new THREE.MeshStandardMaterial({color:0x040408,roughness:1,metalness:0}));
+  zemin.rotation.x=-Math.PI/2; zemin.position.y=-.02; scene.add(zemin);
+
+  // tek koltuk geometrisi
+  function koltukGeo(){
+    const parcalar=[ new THREE.BoxGeometry(.56,.14,.54).translate(0,.42,0), new THREE.BoxGeometry(.56,.62,.1).translate(0,.78,-.26),
+                     new THREE.BoxGeometry(.08,.3,.5).translate(-.3,.55,0), new THREE.BoxGeometry(.08,.3,.5).translate(.3,.55,0), new THREE.BoxGeometry(.16,.34,.16).translate(0,.17,0) ];
+    const pos=[],nor=[],idx=[]; let off=0;
+    parcalar.forEach(b=>{ const p=b.attributes.position.array,n=b.attributes.normal.array,ix=b.index.array; pos.push(...p); nor.push(...n); for(const i of ix) idx.push(i+off); off+=p.length/3; });
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3)); g.setIndex(idx); return g;
+  }
+  const G=koltukGeo();
+  const mobil=dar();
+  const SEC_SIRA = mobil?5:7;               // seçilen koltuğun sırası
+  const koltuklar=[]; // {x,y,z,r,a,sira,no}
+  for(let i=0;i<SIRA;i++){
+    const r=R0+i*ARALIK, n=Math.floor(r*AÇI/.66);
+    for(let k=0;k<n;k++){
+      const a=-AÇI/2 + (k+.5)*AÇI/n;
+      if(Math.abs(a) < .035) continue; // orta koridor
+      koltuklar.push({x:Math.sin(a)*r,y:i*ADIM,z:Math.cos(a)*r,r,a,sira:i,no:k+1,n});
+    }
+  }
+  // seçilen koltuk: seçilen sırada açısı 0.12'ye en yakın olan
+  const HEDEF_ACI = mobil?.16:.5;          // telefonda sahne ortada kalsın
+  let sec=null,fark=9; koltuklar.forEach(k=>{ if(k.sira===SEC_SIRA){ const d=Math.abs(k.a-HEDEF_ACI); if(d<fark){fark=d;sec=k;} } });
+  const mat=new THREE.MeshStandardMaterial({roughness:.6,metalness:.05});
+  const im=new THREE.InstancedMesh(G,mat,koltuklar.length);
+  const d=new THREE.Object3D(), renk=new THREE.Color();
+  const PAL={on:0x1f5fd6, orta:0x2a4fa8, loca:0xc8643a, dolu:0x2b2f45};
+  koltuklar.forEach((k,i)=>{
+    d.position.set(k.x,k.y,k.z); d.lookAt(0,k.y,0); d.scale.setScalar(k===sec?0:1.12); d.updateMatrix(); im.setMatrixAt(i,d.matrix);
+    let c = k.sira<=4 ? PAL.on : (k.sira<=9 ? PAL.orta : PAL.loca);
+    if(Math.random()<.22) c=PAL.dolu;
+    im.setColorAt(i,renk.set(c));
+  });
+  im.instanceMatrix.needsUpdate=true; im.instanceColor.needsUpdate=true; scene.add(im);
+
+  // seçilen koltuk (sarı) + ışık sütunu
+  const secKoltuk=new THREE.Mesh(G,new THREE.MeshStandardMaterial({color:0xf2c230,emissive:0xf2a900,emissiveIntensity:.8,roughness:.4}));
+  secKoltuk.position.set(sec.x,sec.y,sec.z); secKoltuk.lookAt(0,sec.y,0); secKoltuk.scale.setScalar(1.12); scene.add(secKoltuk);
+  const sutun=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,9,24,1,true),new THREE.MeshBasicMaterial({color:0xf2c230,transparent:true,opacity:.4,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  sutun.position.set(sec.x,sec.y+4.5,sec.z); scene.add(sutun);
+  const halka=new THREE.Mesh(new THREE.RingGeometry(1.7,2.5,40),new THREE.MeshBasicMaterial({color:0xf2c230,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));
+  halka.rotation.x=-Math.PI/2; halka.position.set(sec.x,sec.y+.05,sec.z); scene.add(halka);
+  const sutunMat=sutun.material, halkaMat=halka.material;
+
+  // havada toz
+  const N=260, tp=new Float32Array(N*3);
+  for(let i=0;i<N;i++){ tp[i*3]=(Math.random()-.5)*50; tp[i*3+1]=Math.random()*18+1; tp[i*3+2]=Math.random()*30-3; }
+  const tg=new THREE.BufferGeometry(); tg.setAttribute('position',new THREE.BufferAttribute(tp,3));
+  const toz=new THREE.Points(tg,new THREE.PointsMaterial({color:0xcfd8ff,size:.09,transparent:true,opacity:.5,depthWrite:false,fog:false})); scene.add(toz);
+
+  /* --- kamera yolu --- */
+  const sx=sec.x, sy=sec.y, sz=sec.z;
+  const dir=new THREE.Vector3(sx,0,sz).normalize();           // sahneden koltuğa doğru
+  const goz=new THREE.Vector3(sx-dir.x*.1, sy+1.18, sz-dir.z*.1);   // oturan kişinin göz noktası
+  const bakSahne=new THREE.Vector3(0,.4,0);
+  let planP=new THREE.Vector3(), planL=new THREE.Vector3(0,0,12), egri, ara=new THREE.Vector3();
+  function kur(){
+    const w=innerWidth, h=innerHeight, asp=w/h;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, dar()?1.5:2));
+    renderer.setSize(hero.clientWidth,hero.clientHeight,false);
+    const A=hero.clientWidth/hero.clientHeight;
+    camera.aspect=A; camera.fov = A<.8 ? 84 : (A<1.2 ? 66 : 50);
+    const W=hero.clientWidth,H=hero.clientHeight;
+    if(A>1.25) camera.setViewOffset(W,H,-W*.15,0,W,H); else camera.setViewOffset(W,H,0,H*.1,W,H);
+    camera.updateProjectionMatrix();
+    // plan kamerası: tüm yelpaze görünsün
+    const vf=camera.fov*Math.PI/180, hf=2*Math.atan(Math.tan(vf/2)*A);
+    const gerekGen=dar()?34:46, gerekYuk=dar()?40:44;
+    const dist=Math.max(gerekGen/(2*Math.tan(hf/2)), gerekYuk/(2*Math.tan(vf/2)));
+    const bak=planL;
+    planP.set(0, dist*.9, 15+dist*.42);
+    const mid=new THREE.Vector3(sx*.45, Math.max(sy+14, dist*.45), sz*.55+8);
+    const yaklas=new THREE.Vector3(sx+dir.x*3, sy+3.4, sz+dir.z*3);
+    egri=new THREE.CatmullRomCurve3([planP.clone(),mid,yaklas,goz.clone()],false,'catmullrom',.5);
+  }
+  kur();
+  addEventListener('resize',()=>{ kur(); cizDurum(); });
+
+  const durum={t:0};
+  const bakNokta=new THREE.Vector3(), fare={x:0,y:0,hx:0,hy:0};
+  function kameraKoy(zaman){
+    const t=durum.t, e=t*t*(3-2*t);
+    egri.getPoint(Math.min(Math.max(t,0),1),camera.position);
+    // bakış: önce plan merkezi, inişte koltuğa, sonunda sahneye
+    const k1=Math.min(1,t*1.6), k2=Math.max(0,(t-.45)/.55), sm=k2*k2*(3-2*k2);
+    bakNokta.copy(planL).lerp(new THREE.Vector3(sx*.5,sy+1,sz*.5),Math.min(1,k1)*(1-sm)).lerp(bakSahne,sm);
+    // fare/gyro ve nefes
+    const salin=t>.97? 1:0;
+    camera.position.x += fare.hx*.35*sm + Math.sin(zaman*.0006)*.05*salin;
+    camera.position.y += Math.sin(zaman*.0009)*.03*salin;
+    bakNokta.x += fare.hx*1.6*sm; bakNokta.y += fare.hy*.8*sm;
+    camera.lookAt(bakNokta);
+    // sütun ve halka, yaklaşınca sönsün
+    const yak=1-Math.min(1,Math.max(0,(t-.55)/.35));
+    sutunMat.opacity=.4*yak; halkaMat.opacity=.9*yak;
+    halka.scale.setScalar(1.15+Math.sin(zaman*.004)*.18); secKoltuk.visible = t<.995;
+    // HUD
+    if(t<.02) hud(0); else if(t<.97) hud(1); else hud(2);
+  }
+  const harf=i=>String.fromCharCode(65+i);
+  const chA=document.getElementById('chA'), chB=document.getElementById('chB'), chI=[...document.querySelectorAll('.chip .c i')];
+  let sonHud=-1;
+  function hud(i){
+    if(i===sonHud) return; sonHud=i;
+    const m=[['Plan görünümü','Yerini seç'],['Kamera iniyor','Koltuğa doğru…'],[harf(SEC_SIRA)+' sırası · koltuk '+sec.no,'Sahne buradan böyle görünüyor']][i];
+    chA.textContent=m[0]; chB.textContent=m[1]; chI.forEach((e,j)=>e.classList.toggle('on',j<=i));
+  }
+
+  /* --- zaman çizelgesi --- */
+  let tl=null;
+  if(!reduce && window.gsap){
+    tl=gsap.timeline({repeat:-1,repeatDelay:.2});
+    tl.to(durum,{t:0,duration:2.0})
+      .to(durum,{t:1,duration:4.6,ease:'power2.inOut'})
+      .to(durum,{t:1,duration:4.6})
+      .to(durum,{t:0,duration:3.4,ease:'power2.inOut'});
+  }else{ durum.t=1; }
+
+  /* --- döngü --- */
+  let gorunur=true, calis=false, onceki=0;
+  const io=('IntersectionObserver' in window)? new IntersectionObserver(es=>{ gorunur=es[0].isIntersecting; basla(); },{threshold:0}) : null;
+  if(io) io.observe(hero);
+  document.addEventListener('visibilitychange',()=>{ basla(); });
+  function cizDurum(){ kameraKoy(performance.now()); renderer.render(scene,camera); }
+  function kare(z){
+    calis=false; if(!gorunur||document.hidden){ if(tl) tl.pause(); return; }
+    if(tl && tl.paused() && !window.__ygDondur) tl.resume();
+    fare.hx+=(fare.x-fare.hx)*.05; fare.hy+=(fare.y-fare.hy)*.05;
+    huzmeler.forEach(m=>{ m.rotation.z=Math.sin(z*.0005+m.userData.f)*.22; m.rotation.x=Math.cos(z*.0004+m.userData.f)*.08; });
+    bT.offset.x=(z*.00006)%1;
+    toz.rotation.y=z*.00002;
+    kameraKoy(z); renderer.render(scene,camera);
+    if(!reduce){ calis=true; requestAnimationFrame(kare); }
+  }
+  function basla(){ if(!calis && gorunur && !document.hidden){ calis=true; requestAnimationFrame(kare); } }
+  addEventListener('pointermove',e=>{ fare.x=(e.clientX/innerWidth-.5)*2; fare.y=-(e.clientY/innerHeight-.5)*2; },{passive:true});
+  if(reduce){ cizDurum(); } else { basla(); }
+  // test kancası (ekran görüntüsü için)
+  window.__yg={durum,dondur:(t)=>{ window.__ygDondur=true; if(tl) tl.pause(); durum.t=t; cizDurum(); }};
+  document.fonts && document.fonts.ready.then(()=>{ bantCiz(); ekranCiz(); });
+})();
+waGuncelle();
+</script>
+</body>
+</html>

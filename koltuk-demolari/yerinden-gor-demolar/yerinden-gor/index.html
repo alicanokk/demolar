@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yerinden Gör</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%230b0b12%27/%3E%3Crect x=%279%27 y=%279%27 width=%2714%27 height=%2714%27 rx=%273%27 fill=%27%23f2c230%27/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b0b12;--ink:#f4f1ea;--mut:#9a98a6;--acc:#f2c230;--card:rgba(16,16,26,.82)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"Inter",system-ui,sans-serif;overflow:hidden}
+canvas{display:block}
+#ust{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px 22px;z-index:5;pointer-events:none}
+#marka{font-weight:800;letter-spacing:.32em;font-size:13px;text-transform:uppercase}
+#turlar{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto}
+#turlar button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:var(--ink);padding:7px 11px;border-radius:999px;font-size:12px;cursor:pointer}
+#turlar button.on{background:var(--acc);color:#111;border-color:var(--acc)}
+#baslik{position:fixed;left:22px;bottom:150px;max-width:520px;z-index:4;pointer-events:none;transition:opacity .6s}
+#baslik h1{font-size:clamp(30px,5vw,58px);line-height:.98;font-weight:800;letter-spacing:-.02em}
+#baslik p{color:var(--mut);margin-top:12px;font-size:15px;line-height:1.5}
+#kart{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:6;background:var(--card);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:14px 16px;display:flex;gap:16px;align-items:center;min-width:min(560px,calc(100vw - 32px))}
+#kart .bilgi{flex:1}
+#kart .ad{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+#kart .alt{color:var(--mut);font-size:12px;margin-top:3px}
+#kart .fiyat{font-size:22px;font-weight:800;white-space:nowrap}
+#kart button{border:0;border-radius:12px;padding:12px 16px;font-weight:700;cursor:pointer;font-size:14px}
+#cta{background:var(--acc);color:#111}
+#geri{background:rgba(255,255,255,.08);color:var(--ink)}
+.etiket{position:fixed;z-index:3;transform:translate(-50%,-100%);pointer-events:auto;cursor:pointer;background:rgba(10,10,18,.78);border:1px solid rgba(255,255,255,.16);padding:6px 10px;border-radius:10px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;transition:opacity .4s}
+.etiket b{display:block;color:var(--acc);font-size:12px;letter-spacing:.04em;margin-top:2px}
+.etiket:hover{border-color:var(--acc)}
+#ipucu{position:fixed;top:64px;left:22px;color:var(--mut);font-size:12px;z-index:4}
+@media (max-width:640px){#baslik{bottom:170px}#kart{flex-wrap:wrap}#kart .fiyat{font-size:18px}#turlar button{padding:6px 9px;font-size:11px}}
+</style>
+</head>
+<body>
+<div id="ust"><div id="marka">MEKAN ADI</div><div id="turlar"></div></div>
+<div id="ipucu">Bir bölgeye dokun, oradan nasıl göründüğünü gör.</div>
+<div id="baslik"><h1 id="h1"></h1><p id="alt"></p></div>
+<div id="kart">
+  <div class="bilgi"><div class="ad" id="kAd">Bölge seç</div><div class="alt" id="kAlt">Haritadan bir bölgeye dokun</div></div>
+  <div class="fiyat" id="kFiyat"></div>
+  <button id="geri" style="display:none">Haritaya dön</button>
+  <button id="cta">Turu başlat</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+/* =====================================================================
+   YERİNDEN GÖR şablonu
+   Kuşbakışı plan -> bölge seçimi -> kamera uçuşu -> koltuktan canlı görünüm.
+   Sektör ?tur= ile seçilir: arena, tiyatro, sinema, dugun, restoran, halisaha
+   Yeni sektör = TURLAR içine bir kayıt (renkler, bölgeler, odak nesnesi, yerleşim).
+   ===================================================================== */
+const TURLAR = {
+  arena:   {ad:'Arena', marka:'KUZEY ARENA', h1:'Maçı oturacağın yerden izle', alt:'Tribünü seç, kamera seni koltuğuna götürsün. Saha oradan tam böyle görünüyor.', cta:'Bilet al',
+            zemin:0xd9b48a, koltuk:0x1f5fd6, vurgu:0xf2c230, odak:'saha', yerlesim:'halka',
+            bolge:[{ad:'Saha kenarı',f:'₺4.500',sira:[0,2]},{ad:'Alt tribün',f:'₺1.250',sira:[3,9]},{ad:'Loca katı',f:'₺2.400',sira:[10,12],renk:0xc8643a},{ad:'Üst tribün',f:'₺450',sira:[13,20]}]},
+  tiyatro: {ad:'Tiyatro', marka:'SAHNE ANKARA', h1:'Perdeyi koltuğundan gör', alt:'Salonda yerini seç, sahneyi o koltuktan nasıl göreceğini şimdi izle.', cta:'Yer ayırt',
+            zemin:0x2a1a14, koltuk:0x8e1b2b, vurgu:0xf2c230, odak:'sahne', yerlesim:'sira',
+            bolge:[{ad:'Ön parter',f:'₺900',sira:[0,5]},{ad:'Arka parter',f:'₺650',sira:[6,12]},{ad:'Balkon',f:'₺400',sira:[13,18],balkon:true}]},
+  sinema:  {ad:'Sinema', marka:'IŞIK SİNEMA', h1:'Perdeye en iyi açı', alt:'Koltuğunu seç, perdeyi oradan gör, sonra bileti al.', cta:'Bilet al',
+            zemin:0x15151c, koltuk:0x3b3f58, vurgu:0x4fd1ff, odak:'perde', yerlesim:'sira',
+            bolge:[{ad:'Ön sıralar',f:'₺180',sira:[0,3]},{ad:'Orta (en iyi)',f:'₺220',sira:[4,9]},{ad:'Arka sıralar',f:'₺200',sira:[10,14]}]},
+  dugun:   {ad:'Düğün salonu', marka:'BEYAZ BAHÇE', h1:'Misafirlerin salonu böyle görecek', alt:'Masa bölgesini seç; piste ve sahneye oradan bakış tam bu.', cta:'Randevu al',
+            zemin:0xe9e1d3, koltuk:0xf3efe6, vurgu:0xd4a24c, odak:'pist', yerlesim:'masa',
+            bolge:[{ad:'Pist önü',f:'Aile masaları',halka:[0,0]},{ad:'Orta salon',f:'Davetli masaları',halka:[1,1]},{ad:'Kenar masalar',f:'Davetli masaları',halka:[2,2]}]},
+  restoran:{ad:'Restoran', marka:'TAŞ FIRIN', h1:'Masanı seç, manzaraya bak', alt:'Pencere kenarı mı, ocak başı mı? Masadan görüntüyü şimdi gör.', cta:'Masa ayırt',
+            zemin:0x3a2a20, koltuk:0x6b4a32, vurgu:0xff8a3d, odak:'ocak', yerlesim:'masa',
+            bolge:[{ad:'Ocak başı',f:'2–4 kişi',halka:[0,0]},{ad:'Salon',f:'2–6 kişi',halka:[1,1]},{ad:'Pencere kenarı',f:'2 kişi',halka:[2,2]}]},
+  halisaha:{ad:'Halı saha', marka:'YEŞİL VADİ', h1:'Sahayı tribünden gör', alt:'Seyirci yerini ya da sahayı seç; maç oradan böyle görünüyor.', cta:'Saat ayırt',
+            zemin:0x2f8f3a, koltuk:0xe0e0e0, vurgu:0xf2c230, odak:'halisaha', yerlesim:'tek',
+            bolge:[{ad:'Orta tribün',f:'Ücretsiz',sira:[0,4]},{ad:'Kale arkası',f:'Ücretsiz',sira:[0,4],kale:true}]},
+  ucak:    {ad:'Uçak', marka:'GÖK HAVAYOLU', h1:'Koltuğunu seç, pencereden bak', alt:'Pencere kenarı mı, koridor mu? Kabinde yerine otur, bulutları oradan gör.', cta:'Koltuk seç',
+            koltuk:0x24345c, vurgu:0x7fd3ff, ozel:'ucak', harita:{p:[0,34,22],l:[0,0,2]},
+            bolge:[{ad:'Business',f:'+₺2.900'},{ad:'Pencere kenarı',f:'+₺350'},{ad:'Koridor',f:'+₺200'},{ad:'Acil çıkış (geniş)',f:'+₺500'}]},
+  otobus:  {ad:'Otobüs', marka:'YOL TURİZM', h1:'Yolculuğu koltuğundan gör', alt:'Ön koltuk, tekli ya da cam kenarı. Yolu oturacağın yerden izle, sonra bileti al.', cta:'Bilet al',
+            koltuk:0x2b2b33, vurgu:0xf2c230, ozel:'otobus', harita:{p:[0,26,16],l:[0,0,1]},
+            bolge:[{ad:'Ön koltuk',f:'₺950'},{ad:'Tekli koltuk',f:'₺900'},{ad:'Cam kenarı',f:'₺850'},{ad:'Arka sıralar',f:'₺800'}]},
+  tren:    {ad:'Tren', marka:'RAY EKSPRES', h1:'Pencereden akan yolu gör', alt:'Business, cam kenarı ya da masalı dörtlü. Yolculuğu oturacağın yerden izle, sonra bileti al.', cta:'Bilet al',
+            koltuk:0x2c3e66, vurgu:0xe8b04a, ozel:'tren', harita:{p:[0,30,20],l:[0,0,1]},
+            bolge:[{ad:'Business',f:'₺1.450'},{ad:'Cam kenarı',f:'₺780'},{ad:'Koridor',f:'₺720'},{ad:'Masalı dörtlü',f:'₺760'}]},
+  gemi:    {ad:'Gemi / feribot', marka:'MAVİ HAT', h1:'Kabinini seç, denize bak', alt:'İç kabin, balkonlu kabin ya da güverte. Denizi kalacağın yerden gör.', cta:'Kabin ayırt',
+            koltuk:0xf3f3f0, vurgu:0x3fc1ff, ozel:'gemi', harita:{p:[0,60,50],l:[0,0,0]},
+            bolge:[{ad:'Balkonlu kabin',f:'₺6.800'},{ad:'Deniz manzaralı kabin',f:'₺4.900'},{ad:'Üst güverte',f:'₺1.200'},{ad:'Kaptan salonu',f:'₺2.300'}]},
+  emlak:   {ad:'Emlak (ev gezisi)', marka:'ANKARA KONUT', h1:'Evi oda oda gez', alt:'Odayı seç, içeri gir, pencereden manzarayı gör. Gelmeden önce evi tanı.', cta:'Gezi randevusu al',
+            koltuk:0xe8e2d6, vurgu:0xd4a24c, ozel:'emlak', harita:{p:[0,40,26],l:[0,0,0]},
+            bolge:[{ad:'Salon',f:'32 m²'},{ad:'Yatak odası',f:'16 m²'},{ad:'Mutfak',f:'12 m²'},{ad:'Balkon',f:'7 m² · şehir manzarası'}]}
+};
+const parametre = new URLSearchParams(location.search).get('tur');
+let TUR = TURLAR[parametre] ? parametre : 'arena';
+const HIZLI = new URLSearchParams(location.search).has('hizli');
+
+/* ---------- sahne ---------- */
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
+renderer.shadowMap.enabled = true;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, innerWidth/innerHeight, .1, 600);
+const bakis = new THREE.Vector3();           // kameranın baktığı nokta (GSAP bunu da oynatır)
+let dunya = new THREE.Group(); scene.add(dunya);
+let bolgeler = [];                            // {ad,f,mesh,koltuklar:[{p,yon}],merkez}
+let secili = null, modu = 'harita', etiketler = [];
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x202030,.55));
+const tepe = new THREE.SpotLight(0xffffff,1.1,0,Math.PI/3.2,.5); tepe.position.set(0,70,0); tepe.castShadow=true; scene.add(tepe);
+const dolgu = new THREE.DirectionalLight(0xbfd4ff,.35); dolgu.position.set(-30,40,30); scene.add(dolgu);
+
+function yaziDokusu(metin,renk='#f2c230',arka='#0b0b12',w=1024,h=96){
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+  g.fillStyle=arka;g.fillRect(0,0,w,h);g.fillStyle=renk;g.font='800 54px Inter,system-ui,sans-serif';g.textBaseline='middle';
+  const t=('  '+metin+'   ·').repeat(6);g.fillText(t,0,h/2);
+  const tex=new THREE.CanvasTexture(c);tex.wrapS=THREE.RepeatWrapping;tex.encoding=THREE.sRGBEncoding;return tex;
+}
+
+/* tek koltuk geometrisi (oturak + sırt), InstancedMesh için */
+function koltukGeo(){
+  const o=new THREE.BoxGeometry(.5,.12,.48); o.translate(0,.45,0);
+  const s=new THREE.BoxGeometry(.5,.55,.1);  s.translate(0,.75,-.22);
+  const g=new THREE.BufferGeometry();
+  const pos=[],nor=[],idx=[];let off=0;
+  [o,s].forEach(b=>{b=b.toNonIndexed? b:b; const p=b.attributes.position.array,n=b.attributes.normal.array,ix=b.index.array;
+    pos.push(...p);nor.push(...n);for(const i of ix)idx.push(i+off);off+=p.length/3;});
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setIndex(idx);
+  return g;
+}
+const KOLTUK = koltukGeo();
+
+/* koltuk listesini InstancedMesh'e çevir; her koltuk odağa döner */
+function koltukDiz(liste,renk){
+  const m=new THREE.InstancedMesh(KOLTUK,new THREE.MeshStandardMaterial({color:renk,roughness:.55,metalness:.05}),liste.length);
+  const d=new THREE.Object3D();
+  liste.forEach((k,i)=>{d.position.copy(k.p);d.lookAt(k.yon.x,k.p.y,k.yon.z);d.rotateY(Math.PI);d.updateMatrix();m.setMatrixAt(i,d.matrix);});
+  m.castShadow=true;m.receiveShadow=true;return m;
+}
+
+/* ---------- odak nesneleri (saha, sahne, perde, pist, ocak) ---------- */
+function odakKur(c){
+  const g=new THREE.Group();
+  const mat=(col,r=.6,e=0)=>new THREE.MeshStandardMaterial({color:col,roughness:r,emissive:e?col:0,emissiveIntensity:e});
+  if(c.odak==='saha'){
+    const zem=new THREE.Mesh(new THREE.BoxGeometry(28,.2,15),mat(c.zemin,.35));zem.receiveShadow=true;g.add(zem);
+    const cizgi=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(26,.01,13.6)),new THREE.LineBasicMaterial({color:0xffffff}));cizgi.position.y=.11;g.add(cizgi);
+    const orta=new THREE.Mesh(new THREE.RingGeometry(1.7,1.8,48),new THREE.MeshBasicMaterial({color:0xffffff}));orta.rotation.x=-Math.PI/2;orta.position.y=.12;g.add(orta);
+    [-1,1].forEach(s=>{const pota=new THREE.Mesh(new THREE.BoxGeometry(.1,1.1,1.8),mat(0xffffff,.2));pota.position.set(s*12.6,3.4,0);g.add(pota);
+      const cember=new THREE.Mesh(new THREE.TorusGeometry(.25,.03,8,24),mat(0xff5a1f));cember.rotation.x=Math.PI/2;cember.position.set(s*12.2,3.05,0);g.add(cember);});
+  }else if(c.odak==='halisaha'){
+    const zem=new THREE.Mesh(new THREE.BoxGeometry(40,.2,24),mat(c.zemin,.9));zem.receiveShadow=true;g.add(zem);
+    const cizgi=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(38,.01,22)),new THREE.LineBasicMaterial({color:0xffffff}));cizgi.position.y=.11;g.add(cizgi);
+    [-1,1].forEach(s=>{const kale=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(.8,2,5)),new THREE.LineBasicMaterial({color:0xffffff}));kale.position.set(s*19.4,1,0);g.add(kale);});
+  }else if(c.odak==='sahne'||c.odak==='perde'){
+    const sahne=new THREE.Mesh(new THREE.BoxGeometry(18,1.2,7),mat(0x1a1210,.7));sahne.position.set(0,.6,-6);g.add(sahne);
+    if(c.odak==='perde'){const p=new THREE.Mesh(new THREE.PlaneGeometry(20,8.5),mat(0x9fe8ff,.4,.9));p.position.set(0,6.2,-9.4);g.add(p);}
+    else{const perde=new THREE.Mesh(new THREE.PlaneGeometry(18,9),mat(0x7a0f1d,.8,.15));perde.position.set(0,5.7,-9.4);g.add(perde);
+      const isik=new THREE.SpotLight(0xffe0a8,1.6,40,.35,.6);isik.position.set(0,14,4);isik.target.position.set(0,1,-6);g.add(isik,isik.target);
+      const kisi=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,1.8,16),mat(0xeeeeee));kisi.position.set(0,2.1,-6);g.add(kisi);}
+  }else if(c.odak==='pist'){
+    const pist=new THREE.Mesh(new THREE.CylinderGeometry(6,6,.12,64),mat(0xf6f1e7,.15));pist.position.y=.06;g.add(pist);
+    const sahne=new THREE.Mesh(new THREE.BoxGeometry(10,.8,4),mat(0xd4a24c,.4));sahne.position.set(0,.4,-10);g.add(sahne);
+    for(let i=0;i<14;i++){const a=i/14*Math.PI*2;const l=new THREE.PointLight(0xffd59a,.25,9);l.position.set(Math.cos(a)*6,5,Math.sin(a)*6);g.add(l);}
+  }else if(c.odak==='ocak'){
+    const ocak=new THREE.Mesh(new THREE.BoxGeometry(6,2.4,2.4),mat(0x7a5a46,.9));ocak.position.set(0,1.2,-9);g.add(ocak);
+    const ates=new THREE.Mesh(new THREE.BoxGeometry(3,.9,.2),mat(0xff7a1a,.4,1.6));ates.position.set(0,1.2,-7.75);g.add(ates);
+    const al=new THREE.PointLight(0xff8a3d,1.4,22);al.position.set(0,1.6,-6.8);g.add(al);
+    const pencere=new THREE.Mesh(new THREE.PlaneGeometry(14,5),mat(0x9cc8ff,.3,.7));pencere.position.set(13.9,3,0);pencere.rotation.y=-Math.PI/2;g.add(pencere);
+  }
+  return g;
+}
+
+/* ---------- yerleşimler ---------- */
+function yerlesimKur(c){
+  const koltuklar=[];      // {p,yon,b}
+  const odakN=new THREE.Vector3(0,c.odak==='perde'?5:c.odak==='sahne'?2:0,c.odak==='sahne'||c.odak==='perde'?-6:0);
+  if(c.yerlesim==='halka'){            // arena: dikdörtgen sahayı saran kademeli tribün
+    c.bolge.forEach((b,bi)=>{for(let r=b.sira[0];r<=b.sira[1];r++){
+      const kat=r>=10?1.8:0, ax=16+r*.9, az=10+r*.9, y=.4+r*.62+kat;
+      const cevre=2*(ax+az)*1.6, n=Math.floor(cevre/.62);
+      for(let i=0;i<n;i++){const a=i/n*Math.PI*2; const x=Math.cos(a)*ax, z=Math.sin(a)*az;
+        if(Math.abs(Math.cos(a))>.995&&r<3)continue;
+        koltuklar.push({p:new THREE.Vector3(x,y,z),yon:odakN,b:bi});}}});
+  }else if(c.yerlesim==='sira'){       // tiyatro/sinema: sahneye bakan eğimli sıralar
+    c.bolge.forEach((b,bi)=>{for(let r=b.sira[0];r<=b.sira[1];r++){
+      const balkon=b.balkon, rr=balkon? r-b.sira[0]:r;
+      const z=(balkon? 10:1)+rr*1.05, y=(balkon? 7.5:0)+.25+rr*(balkon? .55:.28), gen=14+rr*.9, n=Math.floor(gen/.6);
+      for(let i=0;i<n;i++){const x=-gen/2+i*.6+.3; if(Math.abs(x)<.7)continue;
+        koltuklar.push({p:new THREE.Vector3(x,y,z),yon:new THREE.Vector3(0,y,-8),b:bi});}}});
+  }else if(c.yerlesim==='masa'){       // düğün/restoran: halka halka yuvarlak masalar
+    const masaMat=new THREE.MeshStandardMaterial({color:c.odak==='pist'?0xffffff:0x5a3a24,roughness:.5});
+    c.bolge.forEach((b,bi)=>{const R=9+b.halka[0]*4.2, n=Math.floor(2*Math.PI*R/4.4);
+      for(let i=0;i<n;i++){const a=i/n*Math.PI*2+bi*.2; if(c.odak!=='pist'&&Math.sin(a)<-.55)continue;
+        const mx=Math.cos(a)*R, mz=Math.sin(a)*R;
+        const masa=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,.08,32),masaMat);masa.position.set(mx,.78,mz);masa.castShadow=true;dunya.add(masa);
+        const ayak=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.75,8),masaMat);ayak.position.set(mx,.38,mz);dunya.add(ayak);
+        const mum=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.25,8),new THREE.MeshStandardMaterial({color:0xffd59a,emissive:0xffb050,emissiveIntensity:1.5}));mum.position.set(mx,.95,mz);dunya.add(mum);
+        for(let k=0;k<8;k++){const ka=k/8*Math.PI*2;const p=new THREE.Vector3(mx+Math.cos(ka)*1.55,0,mz+Math.sin(ka)*1.55);
+          koltuklar.push({p,yon:new THREE.Vector3(mx,0,mz),b:bi,masa:new THREE.Vector3(mx,0,mz)});}}});
+  }else if(c.yerlesim==='tek'){        // halı saha: bir yanda tribün
+    c.bolge.forEach((b,bi)=>{for(let r=b.sira[0];r<=b.sira[1];r++){
+      const y=.3+r*.5;
+      if(b.kale){for(let i=0;i<16;i++){const z=-4.5+i*.6;koltuklar.push({p:new THREE.Vector3(23+r*.9,y,z),yon:new THREE.Vector3(0,0,0),b:bi});}}
+      else{for(let i=0;i<50;i++){const x=-15+i*.6;koltuklar.push({p:new THREE.Vector3(x,y,15+r*.9),yon:new THREE.Vector3(x*.3,0,0),b:bi});}}}});
+  }
+  return {koltuklar,odakN};
+}
+
+/* ---------- özel sahneler: uçak, otobüs, gemi, emlak ----------
+   Her biri bölge listesi döndürür: {mesh (tıklanır), merkez, goz, bak}.
+   goz = kameranın oturduğu nokta, bak = baktığı nokta.               */
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const M=(c,r=.6,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,emissive:e?c:0,emissiveIntensity:e});
+function kutu(w,h,d,m,x,y,z,g){const k=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);k.position.set(x,y,z);k.castShadow=k.receiveShadow=true;(g||dunya).add(k);return k;}
+function gokyuzu(renkUst,renkAlt){
+  const c=document.createElement('canvas');c.width=16;c.height=256;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,256);
+  gr.addColorStop(0,renkUst);gr.addColorStop(1,renkAlt);g.fillStyle=gr;g.fillRect(0,0,16,256);
+  const s=new THREE.Mesh(new THREE.SphereGeometry(300,32,16),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.BackSide,fog:false}));dunya.add(s);return s;
+}
+function bulutlar(n,alan,y){const g=new THREE.Group();const m=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.92});
+  for(let i=0;i<n;i++){const b=new THREE.Group();for(let k=0;k<5;k++){const s=new THREE.Mesh(new THREE.SphereGeometry(2+Math.random()*2.5,12,10),m);s.position.set(k*2.4-5,Math.random()*1.2,Math.random()*2);b.add(s);}
+    b.position.set((Math.random()-.5)*alan,y+(Math.random()-.5)*8,(Math.random()-.5)*alan);g.add(b);}dunya.add(g);return g;}
+function deniz(){const m=new THREE.Mesh(new THREE.PlaneGeometry(600,600,80,80),new THREE.MeshStandardMaterial({color:0x1d6fa5,roughness:.25,metalness:.2}));m.rotation.x=-Math.PI/2;m.position.y=-1;dunya.add(m);
+  const p=m.geometry.attributes.position;dunya.userData.anim=t=>{for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,Math.sin(x*.08+t*1.3)*.5+Math.cos(y*.07+t)*.4);}p.needsUpdate=true;m.geometry.computeVertexNormals();};return m;}
+/* şehir silueti: sakin tonlar, uzakta; pencereler akşam ışığında yanar */
+function sehir(cx,cz,yay,yon=1){const tonlar=[0x8b8f99,0x9a958c,0x7d8590,0xa7a39a,0x6f747e];
+  for(let i=0;i<70;i++){const a=(Math.random()-.5)*yay,r=50+Math.random()*90,h=8+Math.random()*34,w=6+Math.random()*7;
+    const x=cx+Math.sin(a)*r,z=cz-yon*Math.cos(a)*r;
+    const b=kutu(w,h,w,M(tonlar[i%5],.85),x,h/2-.1,z);b.lookAt(cx,h/2,cz);
+    for(let k=0;k<4;k++){const p=new THREE.Mesh(new THREE.PlaneGeometry(w*.7,.5),M(0xffd9a0,.5,Math.random()<.5?1.1:.2));
+      p.position.set(0,-h/2+3+k*h/5,w/2+.05);b.add(p);} }}
+/* pencereli yan duvar: alt bant + üst bant + pencere arası direkler (camdan dışarı gerçekten görünür) */
+function pencereliDuvar(x,boy,z0,h,esik,pH,pW,aralik,mat,g){
+  kutu(.08,esik,boy,mat,x,esik/2,z0,g); kutu(.08,h-esik-pH,boy,mat,x,esik+pH+(h-esik-pH)/2,z0,g);
+  for(let z=z0-boy/2;z<=z0+boy/2+.01;z+=aralik)kutu(.08,pH,aralik-pW,mat,x,esik+pH/2,z,g);
+  const cam=new THREE.MeshStandardMaterial({color:0xcfe9ff,transparent:true,opacity:.12,roughness:.05});
+  kutu(.02,pH,boy,cam,x,esik+pH/2,z0,g);
+}
+/* yolcu kabini (uçak ve otobüs ortak): sıra sıra koltuk + pencere */
+function kabin(c,o){
+  // gövde: pencereli iki yan duvar + tavan + arka; ön (otobüste) camlı ve açık
+  const g=new THREE.Group();dunya.add(g);
+  const ic=new THREE.MeshStandardMaterial({color:o.ic,roughness:.7,transparent:true,opacity:1});
+  const H=o.h||2.3;
+  [-1,1].forEach(s=>pencereliDuvar(s*o.r,o.boy,0,H,o.esik,o.ph,o.pw,o.aralikP,ic,g));
+  kutu(o.r*2,.08,o.boy,ic,0,H,0,g);                          // tavan
+  kutu(o.r*2,H,.08,ic,0,H/2,o.boy/2,g);                      // arka duvar
+  if(!o.onAcik)kutu(o.r*2,H,.08,ic,0,H/2,-o.boy/2,g);
+  else{kutu(o.r*2,.9,.6,M(0x1d1d22,.6),0,.45,-o.boy/2+.3,g);} // otobüs ön paneli; üstü cam
+  kutu(o.r*2,.05,o.boy,M(0x3a3a44,.9),0,.02,0,g);            // zemin
+  if(o.rafi)[-1,1].forEach(s=>kutu(.5,.12,o.boy,M(0xe6e3dc,.6),s*(o.r-.3),H-.35,0,g)); // bagaj rafı
+  dunya.userData.kabin=ic;
+  const bol={};const koltuklar=[];
+  o.sira.forEach((sr,ri)=>{sr.x.forEach(x=>koltuklar.push({p:V(x,0,o.z0+ri*o.aralik),b:sr.b(x,ri)}));});
+  c.bolge.forEach((b,bi)=>{const ks=koltuklar.filter(k=>k.b===bi);if(!ks.length)return;
+    const mesh=new THREE.InstancedMesh(KOLTUK,M(bi===0&&o.ilkRenk?o.ilkRenk:c.koltuk,.5),ks.length);const d=new THREE.Object3D();
+    ks.forEach((k,i)=>{d.position.copy(k.p);d.scale.set(o.olcek,o.olcek*1.25,o.olcek);d.rotation.set(0,Math.PI,0);d.updateMatrix();mesh.setMatrixAt(i,d.matrix);});
+    mesh.castShadow=true;dunya.add(mesh);
+    const k=ks[Math.floor(ks.length/2)].p, pencere=Math.abs(k.x)>o.r*.6;
+    // en yakın pencere boşluğunun ortası: kamera ona doğru eğilip dışarı bakar
+    const n=Math.round((k.z+o.boy/2-o.aralikP/2)/o.aralikP), pz=-o.boy/2+o.aralikP/2+n*o.aralikP;
+    const goz=pencere? V(Math.sign(k.x)*(o.r-.45),o.esik+o.ph*.55,pz+.35):V(k.x,1.22,k.z+.05);
+    bol[bi]={...b,mesh,merkez:k.clone(),goz,bak:pencere? V(Math.sign(k.x)*o.r*8,o.bakY||.6,pz-1.5):V(k.x*.2,1.1,k.z-12)};});
+  return c.bolge.map((b,i)=>bol[i]).filter(Boolean);
+}
+const OZEL={
+  ucak(c){
+    scene.background=new THREE.Color(0x9fd4ff);scene.fog=new THREE.Fog(0xbfe3ff,60,260);gokyuzu('#4f9be0','#e8f4ff');
+    const bl=bulutlar(40,260,-14);dunya.userData.anim=t=>{bl.position.z=(t*9)%120-60;};
+    const kanat=kutu(26,.4,6,M(0xe9edf2,.4),0,.3,-1);kanat.position.y=-.2;
+    const sira=[];for(let r=0;r<16;r++){const bus=r<3;const xs=bus?[-1.25,-.55,.55,1.25]:[-1.6,-1.05,-.5,.5,1.05,1.6];
+      sira.push({x:xs,b:(x,ri)=>ri<3?0:(ri===8?3:(Math.abs(x)>1.4?1:(Math.abs(x)<.6?2:2)))});}
+    return kabin(c,{r:1.9,boy:34,h:2.3,esik:.9,ph:.6,pw:.5,aralikP:1.75,rafi:true,bakY:-2.5,ic:0xf0ede6,olcek:.95,z0:-14,aralik:1.75,sira,ilkRenk:0x7a2233});
+  },
+  otobus(c){
+    scene.background=new THREE.Color(0x9cc7ef);scene.fog=new THREE.Fog(0xcfe0ee,40,220);gokyuzu('#6fa8de','#f2efe6');
+    const yol=new THREE.Mesh(new THREE.PlaneGeometry(14,600),M(0x333338,.9));yol.rotation.x=-Math.PI/2;yol.position.y=-.6;dunya.add(yol);
+    const serit=[];for(let i=0;i<40;i++)serit.push(kutu(.25,.02,3,M(0xffffff,.5),0,-.58,-i*15));
+    const agac=[];for(let i=0;i<80;i++){const s=i%2?1:-1;const a=kutu(1.4,4+Math.random()*3,1.4,M(0x3f7d3a,.9),s*(10+Math.random()*12),1.5,-i*8);agac.push(a);}
+    kutu(400,.1,600,M(0x8aa86a,1),0,-.7,0);
+    dunya.userData.anim=t=>{const d=(t*22)%15;serit.forEach((s,i)=>s.position.z=-i*15+d+60);agac.forEach((a,i)=>a.position.z=((-i*8+t*22)%640+640)%640-560);};
+    const sira=[];for(let r=0;r<10;r++)sira.push({x:[-.85,-.35,.75],b:(x,ri)=>ri===0?0:(x>0?1:(ri>6?3:2))});
+    return kabin(c,{r:1.25,boy:12,h:2.4,esik:.85,ph:1.05,pw:1.7,aralikP:2,onAcik:true,bakY:.9,ic:0xdedad2,olcek:.9,z0:-4.6,aralik:1,sira});
+  },
+  tren(c){
+    scene.background=new THREE.Color(0xa9cfee);scene.fog=new THREE.Fog(0xd6e6f0,50,260);gokyuzu('#5b9be0','#f4ecdf');
+    kutu(600,.1,600,M(0x9bb07a,1),0,-.75,0);
+    // raylar ve traversler
+    [-.75,.75].forEach(x=>kutu(.08,.1,600,M(0x777777,.4),x,-.6,0));
+    const travers=[];for(let i=0;i<120;i++)travers.push(kutu(2.4,.08,.25,M(0x5a4636,.9),0,-.66,-i*2.5+150));
+    // yanda akan manzara: direkler, ağaçlar, uzakta tepeler
+    const yan=[];
+    for(let i=0;i<40;i++)yan.push(kutu(.15,4,.15,M(0x555a60,.6),-4.2,1.2,-i*15+300));
+    for(let i=0;i<90;i++){const s=i%2?1:-1;yan.push(kutu(1.6,3+Math.random()*4,1.6,M(0x4f8a45,.9),s*(9+Math.random()*25),1,-i*7+300));}
+    for(let i=0;i<14;i++){const t=new THREE.Mesh(new THREE.ConeGeometry(30+Math.random()*25,18+Math.random()*20,6),M(0x7d9a8a,1));t.position.set((i%2?1:-1)*(120+Math.random()*60),5,-i*45+300);dunya.add(t);yan.push(t);}
+    dunya.userData.anim=t=>{const v=28;travers.forEach((k,i)=>k.position.z=((-i*2.5+t*v)%300+300)%300-150);
+      yan.forEach((k,i)=>{k.userData.z0=k.userData.z0??k.position.z;k.position.z=((k.userData.z0+t*v+300)%640+640)%640-340;});};
+    const sira=[];for(let r=0;r<12;r++){const bus=r<3;sira.push({x:bus?[-.9,.9]:[-1.05,-.5,.5,1.05],b:(x,ri)=>ri<3?0:(ri===7||ri===8?3:(Math.abs(x)>.8?1:2))});}
+    return kabin(c,{r:1.45,boy:20,h:2.4,esik:.8,ph:1.0,pw:1.5,aralikP:1.9,rafi:true,bakY:.7,ic:0xe9e4da,olcek:.92,z0:-8,aralik:1.3,sira,ilkRenk:0x5a2a3a});
+  },
+  gemi(c){
+    scene.background=new THREE.Color(0x87c3ec);scene.fog=new THREE.Fog(0xa8d6f2,80,300);gokyuzu('#3d8fd6','#d9eefa');deniz();
+    const g=new THREE.Group();dunya.add(g);
+    kutu(14,4,60,M(0xf4f4f2,.5),0,1,0,g);kutu(12,3,40,M(0xfafaf8,.5),0,4.5,-2,g);kutu(9,2.6,16,M(0xffffff,.5),0,7.3,-10,g);
+    kutu(13.8,.15,58,M(0x9a6b45,.8),0,3.05,0,g);
+    const bacak=kutu(2,4,3,M(0xd33b3b,.6),0,10.6,-12,g);
+    const ozelB=[];const tik=(ad,i,mx,my,mz,goz,bak)=>{const m=kutu(2.6,1.6,.2,M(0x1d2a3a,.3,.2),mx,my,mz,g);ozelB.push({...c.bolge[i],mesh:m,merkez:V(mx,my,mz),goz,bak});};
+    for(let i=0;i<8;i++){kutu(.1,1.1,1.4,M(0x9bd6ff,.2,.4),7.05,1.6,-24+i*6,g);kutu(.1,1.1,1.4,M(0x9bd6ff,.2,.4),6.05,4.8,-18+i*5,g);}
+    tik('balkon',0,6.1,4.8,4,V(7.4,5.4,4),V(40,4,10));
+    tik('pencere',1,7.1,1.6,-6,V(6.6,1.7,-6),V(60,1,-10));
+    tik('guverte',2,0,8.8,-10,V(0,9.4,-3),V(0,3,60));
+    tik('kaptan',3,0,7.3,-18.1,V(0,7.8,-16.5),V(0,6,-90));
+    dunya.userData.anim2=t=>{g.rotation.z=Math.sin(t*.6)*.012;g.position.y=Math.sin(t*.8)*.15;};
+    return ozelB;
+  },
+  emlak(c){
+    scene.background=new THREE.Color(0x0b0b12);scene.fog=new THREE.Fog(0xf0c9a0,120,420);gokyuzu('#2b4d7a','#f0b27a');
+    const zem=kutu(22,.2,16,M(0xc9b79c,.7),0,-.1,0);
+    const duvar=M(0xf2ede4,.9);
+    // dış ve iç duvarlar (tavansız: kuşbakışı plan görünümü)
+    // ön cephe (z=-8): iki büyük pencere boşluğu; arka cephe (z=8) mutfak penceresi ve balkon kapısı
+    const cam=new THREE.MeshStandardMaterial({color:0xbfe2ff,transparent:true,opacity:.15,roughness:.05});
+    const cephe=(z,bosluklar)=>{let x=-11;bosluklar.forEach(([a,b])=>{kutu(a-x,3,.2,duvar,(x+a)/2,1.5,z);kutu(b-a,.7,.2,duvar,(a+b)/2,.35,z);kutu(b-a,.5,.2,duvar,(a+b)/2,2.75,z);kutu(b-a,1.8,.04,cam,(a+b)/2,1.6,z);x=b;});kutu(11-x,3,.2,duvar,(x+11)/2,1.5,z);};
+    cephe(-8,[[-9,-3],[3,9]]);cephe(8,[[-8,-4],[3,9]]);
+    kutu(.2,3,16,duvar,-11,1.5,0);kutu(.2,3,16,duvar,11,1.5,0);
+    kutu(.2,3,9,duvar,1,1.5,-3.5);kutu(8,3,.2,duvar,7,1.5,1);kutu(6,3,.2,duvar,-8,1.5,1);
+    // eşyalar
+    kutu(4.2,.8,1.6,M(0x3b4a5c,.8),-6,.4,-1.5);kutu(1.4,.5,.8,M(0x7a5a3c,.6),-6,.25,-4);           // salon: koltuk + sehpa
+    kutu(3,.6,4,M(0xf6f2ea,.8),6,.3,-4.5);kutu(3,.9,.3,M(0x8a6a4a,.7),6,.6,-6.6);                    // yatak
+    kutu(6,1,1,M(0xe7e3db,.5),-6,.5,6.8);kutu(2,1,1.8,M(0x5a4636,.6),-6,.5,4);                        // mutfak tezgah + ada
+    const balkon=kutu(8,.2,4,M(0xb9b3aa,.8),6,-.1,10.2);kutu(8,1,.08,cam,6,.5,12.2);
+    sehir(0,-20,2.4,1);sehir(0,20,2.2,-1);
+    const yer=new THREE.Mesh(new THREE.CircleGeometry(260,48),M(0x6f7a5e,1));yer.rotation.x=-Math.PI/2;yer.position.y=-6;dunya.add(yer); // aşağıdaki şehir zemini (kat yüksekliği)
+    const oda=(i,x,z,w,d,goz,bak)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({color:c.vurgu,transparent:true,opacity:.0}));m.rotation.x=-Math.PI/2;m.position.set(x,.05,z);dunya.add(m);
+      return {...c.bolge[i],mesh:m,merkez:V(x,0,z),goz,bak};};
+    return [
+      oda(0,-5,-3.5,11,9,V(-3,1.6,0),V(-6,1.4,-12)),
+      oda(1,6,-3.5,10,9,V(8.5,1.6,-1),V(5,1.2,-12)),
+      oda(2,-5,4.5,11,7,V(-2,1.6,2.5),V(-7,1,6.8)),
+      oda(3,6,10,8,4,V(6,1.6,9),V(0,6,60)),
+    ];
+  }
+};
+
+/* ---------- kur / yeniden kur ---------- */
+function kur(){
+  scene.remove(dunya); dunya=new THREE.Group(); scene.add(dunya);
+  etiketler.forEach(e=>e.el.remove()); etiketler=[]; bolgeler=[];
+  const c=TURLAR[TUR];
+  scene.background=new THREE.Color(0x0b0b12); scene.fog=new THREE.Fog(0x0b0b12,60,180);
+  document.getElementById('marka').textContent=c.marka;
+  document.getElementById('h1').textContent=c.h1; document.getElementById('alt').textContent=c.alt;
+  document.getElementById('cta').textContent='Turu başlat';
+  const zemin=new THREE.Mesh(new THREE.CircleGeometry(120,64),new THREE.MeshStandardMaterial({color:0x101018,roughness:1}));
+  zemin.rotation.x=-Math.PI/2;zemin.position.y=-.05;zemin.receiveShadow=true;dunya.add(zemin);
+  // kuşbakışı harita hissi: ışınsal ince çizgiler
+  const cz=[];for(let i=0;i<72;i++){const a=i/72*Math.PI*2;cz.push(Math.cos(a)*30,0,Math.sin(a)*30,Math.cos(a)*110,0,Math.sin(a)*110);}
+  const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.Float32BufferAttribute(cz,3));
+  if(c.ozel){
+    zemin.visible=false;
+    bolgeler=OZEL[c.ozel](c);
+    bolgeler.forEach((b,bi)=>{b.mesh.userData.bolge=bi;
+      const el=document.createElement('div');el.className='etiket';el.innerHTML=b.ad+'<b>'+b.f+'</b>';el.onclick=()=>{clearTimeout(turZaman);sec(bi);};
+      document.body.appendChild(el);etiketler.push({el,p:b.merkez.clone().add(V(0,2.2,0))});});
+    haritayaDon(true);return;
+  }
+  dunya.add(new THREE.LineSegments(cg,new THREE.LineBasicMaterial({color:0x2a2a3a})));
+  dunya.add(odakKur(c));
+  const {koltuklar,odakN}=yerlesimKur(c);
+  c.bolge.forEach((b,bi)=>{
+    const ks=koltuklar.filter(k=>k.b===bi); if(!ks.length)return;
+    const mesh=koltukDiz(ks,b.renk||c.koltuk); mesh.userData.bolge=bi; dunya.add(mesh);
+    const merkez=ks.reduce((a,k)=>a.add(k.p),new THREE.Vector3()).multiplyScalar(1/ks.length);
+    // görünüm koltuğu: bölgenin odağa bakan, ortaya yakın koltuğu
+    const hedef=ks.slice().sort((a,b2)=>a.p.distanceTo(merkez)-b2.p.distanceTo(merkez))[Math.min(5,ks.length-1)];
+    bolgeler.push({...b,mesh,merkez,koltuk:hedef,odakN:hedef.masa? new THREE.Vector3(0,1.2,c.odak==='pist'?-4:-8):odakN.clone()});
+    const el=document.createElement('div');el.className='etiket';el.innerHTML=b.ad+'<b>'+b.f+'</b>';el.onclick=()=>sec(bolgeler.length-1===bi?bi:bi);
+    document.body.appendChild(el);etiketler.push({el,p:merkez.clone().add(new THREE.Vector3(0,2.5,0))});
+  });
+  // LED bant (arena ve halı saha)
+  if(c.yerlesim==='halka'){const b=new THREE.Mesh(new THREE.CylinderGeometry(15.4,15.4,.7,96,1,true),new THREE.MeshBasicMaterial({map:yaziDokusu('SAHA KENARI '+c.bolge[0].f+'   ALT TRİBÜN '+c.bolge[1].f),side:THREE.DoubleSide}));
+    b.scale.set(1,1,.66);b.position.y=.9;b.material.map.repeat.set(3,1);dunya.add(b);dunya.userData.led=b;}
+  haritayaDon(true);
+}
+
+/* ---------- kamera ---------- */
+function ucus(pos,look,sure=2.4,ara){
+  gsap.killTweensOf(camera.position);gsap.killTweensOf(bakis);
+  const tl=gsap.timeline();
+  if(ara){tl.to(camera.position,{...ara,duration:sure*.45,ease:'power2.in'},0).to(camera.position,{x:pos.x,y:pos.y,z:pos.z,duration:sure*.55,ease:'power2.out'});}
+  else tl.to(camera.position,{x:pos.x,y:pos.y,z:pos.z,duration:sure,ease:'power3.inOut'},0);
+  tl.to(bakis,{x:look.x,y:look.y,z:look.z,duration:sure,ease:'power2.inOut'},0);
+  if(HIZLI)tl.progress(1);                     // ?hizli=1: animasyonsuz (ekran görüntüsü / test)
+  return tl;
+}
+function haritayaDon(ani){
+  modu='harita';secili=null;
+  bolgeler.forEach(b=>b.mesh.material.emissive&&b.mesh.material.emissive.setHex(0));
+  const h=TURLAR[TUR].harita;
+  const p=h?V(...h.p):new THREE.Vector3(0,78,38),l=h?V(...h.l):new THREE.Vector3(0,0,2);
+  if(dunya.userData.kabin){gsap.killTweensOf(dunya.userData.kabin);dunya.userData.kabin.opacity=.18;}
+  if(ani){camera.position.copy(p);bakis.copy(l);} else ucus(p,l,2);
+  document.getElementById('baslik').style.opacity=1;
+  etiketler.forEach(e=>e.el.style.opacity=1);
+  kart('Bölge seç','Haritadan bir bölgeye dokun','',false);
+}
+function sec(i){
+  const b=bolgeler[i]; if(!b)return; secili=i; modu='koltuk';
+  bolgeler.forEach((x,j)=>x.mesh.material.emissive&&x.mesh.material.emissive.setHex(j===i?0x332200:0));
+  if(b.goz){                                   // özel sahne: hazır bakış noktası
+    if(dunya.userData.kabin){const tw=gsap.to(dunya.userData.kabin,{opacity:1,duration:1.6,delay:1});if(HIZLI)tw.progress(1);}
+    const ara={x:(camera.position.x+b.goz.x)/2,y:Math.max(b.goz.y+8,12),z:(camera.position.z+b.goz.z)/2};
+    ucus(b.goz,b.bak,2.8,ara);
+  }else{
+    const k=b.koltuk.p, yon=b.odakN.clone().sub(k).setY(0).normalize();
+    const goz=k.clone().add(new THREE.Vector3(0,1.15,0)).add(yon.clone().multiplyScalar(-.05));
+    const ara={x:(camera.position.x+goz.x)/2+yon.z*8, y:Math.max(goz.y+9,14), z:(camera.position.z+goz.z)/2-yon.x*8};
+    ucus(goz,b.odakN,2.8,ara);
+  }
+  document.getElementById('baslik').style.opacity=0;
+  etiketler.forEach(e=>e.el.style.opacity=0);
+  kart(b.ad,'Bu görüntü '+b.ad.toLowerCase()+' bölgesinden',b.f,true);
+}
+function kart(ad,alt,f,geri){
+  document.getElementById('kAd').textContent=ad;document.getElementById('kAlt').textContent=alt;
+  document.getElementById('kFiyat').textContent=f;document.getElementById('geri').style.display=geri?'':'none';
+  document.getElementById('cta').textContent=geri?TURLAR[TUR].cta:'Turu başlat';
+}
+/* tur: tüm bölgeleri sırayla gez (reel'deki kesintisiz uçuş) */
+let turZaman=null;
+function tur(){clearTimeout(turZaman);let i=0;const git=()=>{if(modu==='harita'&&i>0)return;sec(i);i=(i+1)%bolgeler.length;turZaman=setTimeout(git,5200);};git();}
+
+document.getElementById('geri').onclick=()=>{clearTimeout(turZaman);haritayaDon();};
+document.getElementById('cta').onclick=()=>{if(modu==='harita')tur();else alert(TURLAR[TUR].cta+' adımı burada açılır (randevu / bilet formu).');};
+
+/* tıklama ile bölge seçimi */
+const ray=new THREE.Raycaster(),fare=new THREE.Vector2();
+renderer.domElement.addEventListener('click',e=>{
+  fare.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(fare,camera);
+  const v=ray.intersectObjects(bolgeler.map(b=>b.mesh));if(v.length){clearTimeout(turZaman);sec(v[0].object.userData.bolge);}
+});
+/* koltukta otururken fareyle hafif baş çevirme */
+let bas={x:0,y:0};
+addEventListener('pointermove',e=>{bas.x=(e.clientX/innerWidth-.5);bas.y=(e.clientY/innerHeight-.5);});
+
+/* sektör düğmeleri */
+const tb=document.getElementById('turlar');
+Object.entries(TURLAR).forEach(([k,v])=>{const b=document.createElement('button');b.textContent=v.ad;b.onclick=()=>{TUR=k;history.replaceState(null,'','?tur='+k);[...tb.children].forEach(x=>x.classList.toggle('on',x===b));clearTimeout(turZaman);kur();};if(k===TUR)b.classList.add('on');tb.appendChild(b);});
+
+/* döngü */
+const v3=new THREE.Vector3(),t0=performance.now();
+function ciz(){
+  requestAnimationFrame(ciz);
+  const t=(performance.now()-t0)/1000;
+  const hedef=bakis.clone();
+  if(modu==='koltuk'){hedef.x+=bas.x*6;hedef.y-=bas.y*3;}
+  camera.lookAt(hedef);
+  if(dunya.userData.led)dunya.userData.led.material.map.offset.x=t*.04;
+  if(dunya.userData.anim)dunya.userData.anim(t);
+  if(dunya.userData.anim2)dunya.userData.anim2(t);
+  etiketler.forEach(e=>{v3.copy(e.p).project(camera);e.el.style.left=(v3.x*.5+.5)*innerWidth+'px';e.el.style.top=(-v3.y*.5+.5)*innerHeight+'px';e.el.style.display=v3.z<1?'':'none';});
+  renderer.render(scene,camera);
+}
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+kur();ciz();
+/* ?bolge=N ile doğrudan o koltuktan açılır (paylaşılabilir bağlantı) */
+const ilkBolge=new URLSearchParams(location.search).get('bolge');
+if(ilkBolge!==null)setTimeout(()=>sec(+ilkBolge),400);
+</script>
+</body>
+</html>
