@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Yerinden gör · Stadyum</title>
+<style>
+  :root{
+    --bg:#000; --ink:#eaf2ff; --soft:#9fb3d1; --line:#1d2a44; --card:rgba(10,16,30,.78);
+    --acc:#27e0b3; --acc2:#ffb020; --blue:#3b82f6;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+  canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+  .ust{position:fixed;left:16px;top:14px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;gap:12px}
+  .baslik h1{margin:0;font-size:18px;font-weight:650;letter-spacing:.2px}
+  .baslik p{margin:3px 0 0;font-size:12.5px;color:var(--soft);max-width:340px;line-height:1.35}
+  .sag{display:flex;gap:8px;pointer-events:auto;align-items:center}
+  select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;backdrop-filter:blur(8px);cursor:pointer}
+  button:hover,select:hover{border-color:#34507f}
+  button.ana{background:var(--acc);color:#04201a;border-color:var(--acc);font-weight:650}
+  button.ana:hover{filter:brightness(1.08)}
+  #etiket{position:fixed;pointer-events:none;background:rgba(6,10,20,.92);border:1px solid var(--line);padding:7px 11px;border-radius:9px;font-size:13px;transform:translate(14px,14px);display:none;white-space:nowrap}
+  #etiket b{color:var(--acc)}
+  #kart{position:fixed;left:16px;bottom:16px;width:min(340px,calc(100vw - 32px));background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 15px;backdrop-filter:blur(10px);display:none}
+  #kart h2{margin:0 0 4px;font-size:16px}
+  #kart .alt{color:var(--soft);font-size:12.5px;margin-bottom:10px;line-height:1.4}
+  #kart img{width:100%;border-radius:9px;margin:2px 0 10px;display:none;border:1px solid var(--line)}
+  #kart .satir{display:flex;gap:8px;flex-wrap:wrap}
+  .rozet{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--soft)}
+  .rozet.hazir{color:var(--acc);border-color:#1c6b58}
+  .rozet.yakinda{color:var(--acc2);border-color:#6b4a14}
+  #geri{position:fixed;left:16px;top:14px;display:none;z-index:6}
+  #oyun{position:fixed;left:50%;top:14px;transform:translateX(-50%);display:none;text-align:center;pointer-events:none;z-index:5}
+  #oyun .t{font-size:15px;font-weight:650;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px;display:inline-block;backdrop-filter:blur(8px)}
+  #oyun .s{font-size:12px;color:var(--soft);margin-top:6px;text-shadow:0 1px 3px #000}
+  #perde{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .45s ease;z-index:4}
+  #yukle{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#000;z-index:9;font-size:14px;color:var(--soft)}
+  #yukle .cubuk{width:220px;height:3px;background:#101a2e;border-radius:3px;overflow:hidden}
+  #yukle .cubuk i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+  #ipucu{position:fixed;right:16px;bottom:16px;font-size:12px;color:var(--soft);text-align:right;pointer-events:none;max-width:260px;line-height:1.4}
+  #bilgi{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:none;background:var(--card);border:1px solid #6b4a14;color:var(--acc2);padding:8px 14px;border-radius:99px;font-size:13px;z-index:5;backdrop-filter:blur(8px);white-space:nowrap}
+  @media (max-width:640px){
+    .baslik p{display:none}
+    #ipucu{display:none}
+    select{max-width:130px}
+  }
+</style>
+</head>
+<body>
+<div id="yukle"><div id="yukleMetin">Stadyum yükleniyor…</div><div class="cubuk"><i id="yukleCubuk"></i></div></div>
+<canvas id="cv"></canvas>
+<div class="ust" id="ust">
+  <div class="baslik"><h1>Yerinden gör</h1><p>Koltuğunu seç, maçı oturacağın yerden gör. Bloğa tıkla; kamera koltuğa iner.</p></div>
+  <div class="sag"><select id="atla" aria-label="Blok seç"><option value="">Blok seç…</option></select></div>
+</div>
+<button id="geri">← Haritaya dön</button>
+<div id="oyun"><div class="t" id="oyunBaslik"></div><div class="s" id="oyunAlt"></div></div>
+<div id="etiket"></div>
+<div id="kart"></div>
+<div id="ipucu">Sürükle: döndür · Tekerlek / iki parmak: yakınlaştır<br>Bir bloğa tıkla</div>
+<div id="bilgi"></div>
+<div id="perde"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+var $ = function(id){return document.getElementById(id)};
+var cv = $('cv');
+var renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+renderer.setClearColor(0x000000, 1);
+
+var DATA = null;
+var mode = 'harita';        // harita | ucus | koltuk | pano
+var secili = null, hover = null;
+
+// ---------------------------------------------------------------- sahneler ve kameralar
+var scene = new THREE.Scene();
+var cam = new THREE.PerspectiveCamera(50, 1, 0.1, 2000);
+var panoScene = new THREE.Scene();
+var panoCam = new THREE.PerspectiveCamera(75, 1, 0.1, 1100);
+var panoMesh = null;
+
+function P(x,y,z){ return new THREE.Vector3(x, z, -y); }
+
+// harita kamerası (küresel)
+var orb = {az: 0.6, pol: 1.0, r: 250, tgt: new THREE.Vector3(0,8,0), oto: true};
+function orbKamera(){
+  var s = Math.sin(orb.pol), c = Math.cos(orb.pol);
+  cam.position.set(orb.tgt.x + orb.r*s*Math.sin(orb.az), orb.tgt.y + orb.r*c, orb.tgt.z + orb.r*s*Math.cos(orb.az));
+  cam.lookAt(orb.tgt);
+}
+
+function boyut(){
+  var w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  cam.aspect = w/h; cam.updateProjectionMatrix();
+  panoCam.aspect = w/h; panoCam.updateProjectionMatrix();
+}
+window.addEventListener('resize', boyut); boyut();
+
+// ---------------------------------------------------------------- veri yükleme
+function yukleIlerleme(f, m){ $('yukleCubuk').style.width = Math.round(f*100)+'%'; if(m) $('yukleMetin').textContent = m; }
+yukleIlerleme(0.1, 'Blok verisi indiriliyor…');
+fetch('blocks.json', {cache:'no-cache'}).then(function(r){ if(!r.ok) throw new Error('blocks.json bulunamadı'); return r.json(); }).then(function(d){
+  DATA = d; yukleIlerleme(0.5, 'Tribünler kuruluyor…');
+  setTimeout(function(){ kur(); yukleIlerleme(1,'Hazır'); setTimeout(function(){ $('yukle').style.display='none'; }, 250); }, 30);
+}).catch(function(e){
+  $('yukleMetin').innerHTML = 'Veri yüklenemedi: ' + e.message + '<br><small>Bu sayfayı bir sunucu üzerinden açın (ör. <code>python -m http.server</code>).</small>';
+});
+
+// ---------------------------------------------------------------- stadyum kurulumu
+var blokNesneleri = [];     // {id, mesh, kenar, veri, renkler}
+var meshler = [];
+var eyeMarkers = [];
+
+var RENK = {
+  alt: new THREE.Color(0x1b4a8c), ust: new THREE.Color(0x2a3f78),
+  hazirAlt: new THREE.Color(0x0fb58a), hazirUst: new THREE.Color(0x14a07c),
+  hover: new THREE.Color(0x66d9ff), secili: new THREE.Color(0xffb020)
+};
+
+function kur(){
+  var meta = DATA.meta, B = DATA.bloklar;
+  // saha
+  var hl = meta.saha[0]/2, hw = meta.saha[1]/2;
+  var pg = new THREE.PlaneGeometry(meta.saha[0]+12, meta.saha[1]+10); pg.rotateX(-Math.PI/2);
+  var pitch = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({color:0x0b3a1b}));
+  scene.add(pitch);
+  // saha çizgileri
+  function cizgi(pts, renk, z){ var g = new THREE.BufferGeometry().setFromPoints(pts.map(function(p){return P(p[0],p[1],z||0.05)})); return new THREE.Line(g, new THREE.LineBasicMaterial({color:renk||0xcfe8d6})); }
+  scene.add(cizgi([[-hl,-hw],[hl,-hw],[hl,hw],[-hl,hw],[-hl,-hw]]));
+  scene.add(cizgi([[0,-hw],[0,hw]]));
+  var daire = []; for(var i=0;i<=48;i++){ var a=i/48*Math.PI*2; daire.push([9.15*Math.cos(a), 9.15*Math.sin(a)]); }
+  scene.add(cizgi(daire));
+  [-1,1].forEach(function(sg){
+    scene.add(cizgi([[sg*hl,-20.16],[sg*(hl-16.5),-20.16],[sg*(hl-16.5),20.16],[sg*hl,20.16]]));
+    scene.add(cizgi([[sg*hl,-9.16],[sg*(hl-5.5),-9.16],[sg*(hl-5.5),9.16],[sg*hl,9.16]]));
+    // kale
+    var gz = [[sg*hl,-3.66,0],[sg*hl,-3.66,2.44],[sg*hl,3.66,2.44],[sg*hl,3.66,0]];
+    var g = new THREE.BufferGeometry().setFromPoints(gz.map(function(p){return P(p[0],p[1],p[2])}));
+    scene.add(new THREE.Line(g, new THREE.LineBasicMaterial({color:0xffffff})));
+  });
+  // LED bant halkası
+  function halka(arr, z, renk, kapali){
+    var pts=[]; for(var i=0;i<arr.length;i+=2) pts.push(P(arr[i],arr[i+1],z));
+    if(kapali!==false) pts.push(pts[0].clone());
+    return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color:renk}));
+  }
+  scene.add(halka(meta.led, 0.9, 0x22d3ee));
+  // çatı: iç ve dış halka + kirişler
+  scene.add(halka(meta.cati.ic, meta.cati.z_ic, 0xfff2cf));
+  scene.add(halka(meta.cati.dis, meta.cati.z_dis, 0x6b7a99));
+  var ci = meta.cati.ic, cd = meta.cati.dis, kir=[];
+  for(var i=0;i<ci.length;i+=8){ kir.push(P(ci[i],ci[i+1],meta.cati.z_ic)); kir.push(P(cd[i],cd[i+1],meta.cati.z_dis)); }
+  scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(kir), new THREE.LineBasicMaterial({color:0x2b3752, transparent:true, opacity:.8})));
+  // çatı yüzeyi (çok silik)
+  var n = ci.length/2, pos=[], idx=[];
+  for(var i=0;i<n;i++){ var p1=P(ci[2*i],ci[2*i+1],meta.cati.z_ic), p2=P(cd[2*i],cd[2*i+1],meta.cati.z_dis); pos.push(p1.x,p1.y,p1.z,p2.x,p2.y,p2.z); }
+  for(var i=0;i<n;i++){ var a=2*i, b=2*i+1, c=2*((i+1)%n), d=2*((i+1)%n)+1; idx.push(a,b,c, b,d,c); }
+  var rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); rg.setIndex(idx);
+  scene.add(new THREE.Mesh(rg, new THREE.MeshBasicMaterial({color:0x1a2438, transparent:true, opacity:.22, side:THREE.DoubleSide, depthWrite:false})));
+  // yakın çatı lambaları (noktalar)
+  var lam=[]; for(var i=0;i<ci.length;i+=4){ lam.push(P(ci[i],ci[i+1],meta.cati.z_ic-0.5)); }
+  scene.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(lam), new THREE.PointsMaterial({color:0xffffff, size:3, sizeAttenuation:false})));
+
+  // bloklar
+  var sNokta = [], sRenk = [];
+  var sayacHazir = 0;
+  B.forEach(function(b){
+    var nr = b.sira, m = b.yuzey_m, Y = b.yuzey;
+    var pos=[], col=[], idx=[], hazir = !!b.pano;
+    if(hazir) sayacHazir++;
+    var baz = hazir ? (b.id<200?RENK.hazirAlt:RENK.hazirUst) : (b.id<200?RENK.alt:RENK.ust);
+    for(var r=0;r<nr;r++){
+      for(var j=0;j<m;j++){
+        var k=(r*m+j)*3; var v=P(Y[k],Y[k+1],Y[k+2]); pos.push(v.x,v.y,v.z);
+        var par = (r%2===0)?1.0:0.78; var ac = 0.55 + 0.45*(r/(nr-1));
+        col.push(baz.r*par*ac, baz.g*par*ac, baz.b*par*ac);
+      }
+    }
+    for(var r=0;r<nr-1;r++) for(var j=0;j<m-1;j++){ var a=r*m+j, c=a+m; idx.push(a,c,a+1, a+1,c,c+1); }
+    var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos,3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col,3)); g.setIndex(idx);
+    var mat = new THREE.MeshBasicMaterial({vertexColors:true, side:THREE.DoubleSide});
+    var mesh = new THREE.Mesh(g, mat); mesh.userData.id = b.id; scene.add(mesh); meshler.push(mesh);
+    // etek (zemine inen yüzey)
+    var sp=[], si=[];
+    function etek(rowIdx, jlist){
+      jlist.forEach(function(j){ var k=(rowIdx*m+j)*3; sp.push(Y[k],Y[k+2],-Y[k+1]); sp.push(Y[k],0,-Y[k+1]); });
+    }
+    var kenar = [];
+    for(var j=0;j<m;j++){ var k=(0*m+j)*3; kenar.push([k,0]); }
+    // arka duvar
+    var seq=[]; for(var j=0;j<m;j++) seq.push((((nr-1)*m+j)*3));
+    for(var q=0;q<seq.length;q++){ sp.push(Y[seq[q]],Y[seq[q]+2],-Y[seq[q]+1], Y[seq[q]],0,-Y[seq[q]+1]); }
+    for(var q=0;q<seq.length-1;q++){ var a=2*q; si.push(a,a+1,a+2, a+1,a+3,a+2); }
+    var eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.Float32BufferAttribute(sp,3)); eg.setIndex(si);
+    scene.add(new THREE.Mesh(eg, new THREE.MeshBasicMaterial({color:0x0a1224, side:THREE.DoubleSide, transparent:true, opacity:.9})));
+    // çerçeve çizgisi (ön, arka, iki yan)
+    var lp=[];
+    function pt(r,j){ var k=(r*m+j)*3; return P(Y[k],Y[k+1],Y[k+2]); }
+    for(var j=0;j<m-1;j++){ lp.push(pt(0,j),pt(0,j+1)); lp.push(pt(nr-1,j),pt(nr-1,j+1)); }
+    for(var r=0;r<nr-1;r++){ lp.push(pt(r,0),pt(r+1,0)); lp.push(pt(r,m-1),pt(r+1,m-1)); }
+    var lg = new THREE.BufferGeometry().setFromPoints(lp);
+    var lm = new THREE.LineBasicMaterial({color: hazir?0x7dffd8:0x5b8fd6, transparent:true, opacity: hazir?0.95:0.55});
+    var ln = new THREE.LineSegments(lg, lm); scene.add(ln);
+    // koltuk noktaları
+    b.satirlar.forEach(function(sr){ var kk = sr.k; for(var i=0;i<kk.length;i+=2){ var v=P(kk[i],kk[i+1],sr.z+0.45); sNokta.push(v.x,v.y,v.z); var f = hazir?0.9:0.55; sRenk.push(baz.r*f+0.35, baz.g*f+0.35, baz.b*f+0.35); } });
+    // numara etiketi
+    var sp2 = numaraSprite(String(b.id), hazir);
+    var mid = (nr>>1)*m + (m>>1); var kk2 = mid*3;
+    sp2.position.set(Y[kk2], Y[kk2+2]+3.5, -Y[kk2+1]);
+    scene.add(sp2);
+    b._obj = {mesh:mesh, line:ln, lm:lm, baz:baz, sprite:sp2, hazir:hazir};
+    blokNesneleri.push(b);
+  });
+  var seats = new THREE.BufferGeometry(); seats.setAttribute('position', new THREE.Float32BufferAttribute(sNokta,3)); seats.setAttribute('color', new THREE.Float32BufferAttribute(sRenk,3));
+  scene.add(new THREE.Points(seats, new THREE.PointsMaterial({size:1.6, sizeAttenuation:false, vertexColors:true, transparent:true, opacity:.9})));
+
+  // blok listesi
+  var sel = $('atla');
+  B.slice().sort(function(a,b){return a.id-b.id}).forEach(function(b){
+    var o = document.createElement('option'); o.value=b.id; o.textContent = 'Blok '+b.id+' · '+b.ad+(b.pano?'  ✓':''); sel.appendChild(o);
+  });
+  sel.addEventListener('change', function(){ if(sel.value) blokSec(+sel.value, true); sel.value=''; });
+  baslat();
+}
+
+function numaraSprite(txt, hazir){
+  var c = document.createElement('canvas'); c.width=128; c.height=64; var x=c.getContext('2d');
+  x.font='700 40px Segoe UI, Arial'; x.textAlign='center'; x.textBaseline='middle';
+  x.shadowColor='#000'; x.shadowBlur=6; x.fillStyle = hazir?'#7dffd8':'#cfe0ff'; x.fillText(txt,64,34);
+  var t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearFilter;
+  var s = new THREE.Sprite(new THREE.SpriteMaterial({map:t, transparent:true, depthTest:false, opacity:.9}));
+  s.scale.set(11,5.5,1); s.renderOrder = 10; return s;
+}
+
+function blokBul(id){ for(var i=0;i<blokNesneleri.length;i++) if(blokNesneleri[i].id===id) return blokNesneleri[i]; return null; }
+
+// ---------------------------------------------------------------- boyama (vurgu)
+function renklendir(b, tur){
+  var o = b._obj, g = o.mesh.geometry, col = g.attributes.color, nr=b.sira, m=b.yuzey_m;
+  var baz = tur==='hover'?RENK.hover : tur==='secili'?RENK.secili : o.baz;
+  for(var r=0;r<nr;r++) for(var j=0;j<m;j++){
+    var par=(r%2===0)?1.0:0.78, ac=0.55+0.45*(r/(nr-1)), i=r*m+j;
+    col.setXYZ(i, baz.r*par*ac, baz.g*par*ac, baz.b*par*ac);
+  }
+  col.needsUpdate = true;
+}
+
+// ---------------------------------------------------------------- etkileşim (harita)
+var ray = new THREE.Raycaster(), fare = new THREE.Vector2();
+var surukle = null, tiklaBasla = null;
+cv.addEventListener('pointerdown', function(e){
+  cv.setPointerCapture(e.pointerId);
+  pointers[e.pointerId] = {x:e.clientX, y:e.clientY};
+  surukle = {x:e.clientX, y:e.clientY}; tiklaBasla = {x:e.clientX, y:e.clientY, t:performance.now()};
+  orb.oto = false;
+});
+var pointers = {};
+var pinch0 = null;
+cv.addEventListener('pointermove', function(e){
+  var prev = pointers[e.pointerId];
+  pointers[e.pointerId] = {x:e.clientX, y:e.clientY};
+  var ids = Object.keys(pointers);
+  if(ids.length === 2){
+    var a = pointers[ids[0]], b = pointers[ids[1]], d = Math.hypot(a.x-b.x, a.y-b.y);
+    if(pinch0){ zoomUygula((pinch0-d)*0.8); }
+    pinch0 = d; return;
+  }
+  if(surukle && prev){
+    var dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+    if(mode==='harita'){
+      orb.az -= dx*0.0055; orb.pol = Math.min(1.5, Math.max(0.12, orb.pol - dy*0.0055));
+    } else if(mode==='pano'){
+      var k = panoCam.fov/75*0.0035;
+      pano.lon -= dx*k*57.3*0.5; pano.lat = Math.max(-85, Math.min(85, pano.lat + dy*k*57.3*0.5));
+    } else if(mode==='koltuk'){
+      var k2 = cam.fov/60*0.0035;
+      koltuk.yaw += dx*k2; koltuk.pitch = Math.max(-1.3, Math.min(1.3, koltuk.pitch + dy*k2));
+    }
+  }
+  if(mode==='harita' && ids.length===1 && !(surukle && (Math.abs(e.clientX-tiklaBasla.x)>4||Math.abs(e.clientY-tiklaBasla.y)>4))) hoverGuncelle(e.clientX, e.clientY);
+});
+function bit(e){
+  delete pointers[e.pointerId]; pinch0 = null;
+  if(tiklaBasla && mode==='harita' && Math.abs(e.clientX-tiklaBasla.x)<5 && Math.abs(e.clientY-tiklaBasla.y)<5 && performance.now()-tiklaBasla.t<600){
+    var id = blokAt(e.clientX, e.clientY); if(id) blokSec(id, false); else secimiKaldir();
+  }
+  surukle = null; tiklaBasla = null;
+}
+cv.addEventListener('pointerup', bit); cv.addEventListener('pointercancel', bit);
+cv.addEventListener('wheel', function(e){ e.preventDefault(); zoomUygula(e.deltaY*0.25); orb.oto=false; }, {passive:false});
+function zoomUygula(d){
+  if(mode==='harita') orb.r = Math.min(430, Math.max(60, orb.r*(1+d*0.004)));
+  else if(mode==='pano'){ panoCam.fov = Math.min(100, Math.max(22, panoCam.fov + d*0.12)); panoCam.updateProjectionMatrix(); }
+  else if(mode==='koltuk'){ cam.fov = Math.min(95, Math.max(25, cam.fov + d*0.12)); cam.updateProjectionMatrix(); }
+}
+function blokAt(cx, cy){
+  fare.set(cx/window.innerWidth*2-1, -(cy/window.innerHeight)*2+1);
+  ray.setFromCamera(fare, cam);
+  var h = ray.intersectObjects(meshler, false);
+  return h.length ? h[0].object.userData.id : null;
+}
+function hoverGuncelle(cx, cy){
+  var id = blokAt(cx, cy);
+  var et = $('etiket');
+  if(id){
+    var b = blokBul(id);
+    et.innerHTML = '<b>Blok '+id+'</b> · '+b.cikis; et.style.display='block'; et.style.left=cx+'px'; et.style.top=cy+'px';
+    cv.style.cursor='pointer';
+  } else { et.style.display='none'; cv.style.cursor='default'; }
+  if(hover!==id){
+    if(hover && hover!==secili){ renklendir(blokBul(hover),'normal'); }
+    hover = id;
+    if(id && id!==secili) renklendir(blokBul(id),'hover');
+  }
+}
+
+function secimiKaldir(){
+  if(secili){ renklendir(blokBul(secili),'normal'); secili=null; }
+  $('kart').style.display='none';
+}
+
+function blokSec(id, ucus){
+  var b = blokBul(id); if(!b) return;
+  if(secili && secili!==id) renklendir(blokBul(secili),'normal');
+  secili = id; renklendir(b,'secili');
+  $('etiket').style.display='none';
+  kartGoster(b);
+  if(ucus) koltugaIn(b);
+}
+
+function kartGoster(b){
+  var k = $('kart');
+  var durum = b.pano ? '<span class="rozet hazir">360° hazır</span>' : '<span class="rozet yakinda">360° yakında</span>';
+  k.innerHTML = '<h2>Blok '+b.id+' · '+b.cikis+'</h2>'+
+    '<div class="alt">'+b.kat+' · '+b.koltuk.toLocaleString('tr-TR')+' koltuk · '+b.sira+' sıra<br>Göz hizası: '+b.goz.sira+'. sıra, ortadaki koltuk</div>'+
+    (b.persp?'<img id="kartResim" src="'+b.persp+'" alt="Blok '+b.id+' görünümü" style="display:block">':'')+
+    '<div class="satir">'+durum+'<button class="ana" id="inBtn">Bu koltuktan gör</button></div>';
+  k.style.display='block';
+  $('inBtn').onclick = function(){ koltugaIn(b); };
+}
+
+// ---------------------------------------------------------------- uçuş: haritadan koltuğa
+var ucus = null;
+var koltuk = {yaw:0, pitch:0, eye:null};
+function eyeOf(b){ return P(b.goz.x, b.goz.y, b.goz.z); }
+function bakisYonu(b){ var a = b.goz.bakis*Math.PI/180; return new THREE.Vector3(Math.cos(a), 0, -Math.sin(a)); }
+
+function koltugaIn(b){
+  if(mode==='ucus') return;
+  mode='ucus'; orb.oto=false;
+  $('etiket').style.display='none'; $('kart').style.display='none'; $('ust').style.display='none'; $('ipucu').style.display='none';
+  var eye = eyeOf(b), dir = bakisYonu(b);
+  var p0 = cam.position.clone(), q0 = cam.quaternion.clone();
+  // ara nokta: bloğun üstünde yüksek bir kavis
+  var mid = eye.clone().add(dir.clone().multiplyScalar(-35)).add(new THREE.Vector3(0, 45, 0));
+  var hedefBak = eye.clone().add(dir.clone().multiplyScalar(40));
+  var tmp = new THREE.PerspectiveCamera(); tmp.position.copy(eye); tmp.lookAt(hedefBak); var q1 = tmp.quaternion.clone();
+  ucus = {t0:performance.now(), sure:2200, p0:p0, q0:q0, mid:mid, p1:eye, q1:q1, b:b, bitti:false};
+  $('geri').style.display='block';
+}
+function ucusGuncelle(now){
+  var u = ucus; if(!u) return;
+  var t = Math.min(1,(now-u.t0)/u.sure), e = t<0.5 ? 2*t*t : 1-Math.pow(-2*t+2,2)/2;
+  // ikinci derece Bezier
+  var a = u.p0.clone().lerp(u.mid, e), c = u.mid.clone().lerp(u.p1, e);
+  cam.position.copy(a.lerp(c, e));
+  cam.quaternion.copy(u.q0).slerp(u.q1, e);
+  cam.fov = 50 + (62-50)*e; cam.updateProjectionMatrix();
+  if(t>=1 && !u.bitti){ u.bitti = true; varis(u.b); }
+}
+function perdeAc(f){ $('perde').style.opacity = '1'; setTimeout(f, 460); }
+function perdeKapat(){ $('perde').style.opacity = '0'; }
+
+function varis(b){
+  koltuk.eye = eyeOf(b);
+  var a = b.goz.bakis*Math.PI/180;
+  koltuk.yaw = 0; koltuk.pitch = -0.04; koltuk.base = new THREE.Vector3(Math.cos(a),0,-Math.sin(a)); koltuk.b = b;
+  if(b.pano){
+    yuklePano(b, function(ok){
+      if(ok){ perdeAc(function(){ modPano(b); perdeKapat(); }); }
+      else { modKoltuk(b, 'Panorama yüklenemedi · canlı 3D yaklaşık görünüm'); }
+    });
+  } else {
+    modKoltuk(b, 'Bu blok için 360° görüntü yakında · canlı 3D yaklaşık görünüm');
+  }
+}
+function modKoltuk(b, not){
+  mode='koltuk'; ucus=null;
+  cam.fov = 62; cam.updateProjectionMatrix();
+  $('oyun').style.display='block'; $('oyunBaslik').textContent = 'Blok '+b.id+' · '+b.cikis; $('oyunAlt').textContent = 'Sürükle: etrafına bak · Tekerlek: yakınlaştır';
+  $('bilgi').style.display='block'; $('bilgi').textContent = not;
+}
+
+// ---------------------------------------------------------------- panorama
+var pano = {lon:0, lat:0, tex:null, b:null};
+var texCache = {};
+function yuklePano(b, cb){
+  if(texCache[b.id]){ pano.tex = texCache[b.id]; return cb(true); }
+  $('bilgi').style.display='block'; $('bilgi').textContent = 'Panorama yükleniyor…';
+  new THREE.TextureLoader().load(b.pano, function(t){
+    t.minFilter = THREE.LinearFilter; t.generateMipmaps = false;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    texCache[b.id] = t; pano.tex = t; $('bilgi').style.display='none'; cb(true);
+  }, undefined, function(){ $('bilgi').style.display='none'; cb(false); });
+}
+function modPano(b){
+  if(panoMesh){ panoScene.remove(panoMesh); panoMesh.geometry.dispose(); panoMesh.material.dispose(); }
+  var g = new THREE.SphereGeometry(500, 96, 64); g.scale(-1,1,1);
+  panoMesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({map:pano.tex}));
+  panoScene.add(panoMesh);
+  pano.lon = 0; pano.lat = -4; pano.b = b; panoCam.fov = 75; panoCam.updateProjectionMatrix();
+  mode='pano'; ucus=null;
+  $('oyun').style.display='block'; $('oyunBaslik').textContent = 'Blok '+b.id+' · '+b.cikis;
+  $('oyunAlt').textContent = 'Sürükle: 360° bak · Tekerlek / iki parmak: yakınlaştır';
+  $('bilgi').style.display='none';
+}
+
+// ---------------------------------------------------------------- geri
+$('geri').addEventListener('click', function(){
+  if(mode==='ucus') { ucus=null; }
+  perdeAc(function(){
+    mode='harita'; ucus=null; orb.oto=false;
+    cam.fov = 50; cam.updateProjectionMatrix();
+    $('geri').style.display='none'; $('oyun').style.display='none'; $('bilgi').style.display='none';
+    $('ust').style.display='flex'; $('ipucu').style.display='block';
+    if(secili) kartGoster(blokBul(secili));
+    perdeKapat();
+  });
+});
+
+// ---------------------------------------------------------------- döngü
+function baslat(){
+  var son = performance.now();
+  function dongu(now){
+    requestAnimationFrame(dongu);
+    var dt = Math.min(0.05,(now-son)/1000); son = now;
+    if(mode==='harita'){
+      if(orb.oto) orb.az += dt*0.06;
+      orbKamera();
+      var ps = 1.0; blokNesneleri.forEach(function(b){ b._obj.sprite.visible = true; b._obj.sprite.material.opacity = Math.min(0.95, Math.max(0.25, 380/orb.r*0.45)); });
+      renderer.render(scene, cam);
+    } else if(mode==='ucus'){
+      ucusGuncelle(now);
+      renderer.render(scene, cam);
+    } else if(mode==='koltuk'){
+      cam.position.copy(koltuk.eye);
+      var base = Math.atan2(-koltuk.base.z, koltuk.base.x);
+      var yaw = base - koltuk.yaw, cp = Math.cos(koltuk.pitch);
+      var d = new THREE.Vector3(Math.cos(yaw)*cp, Math.sin(-koltuk.pitch), -Math.sin(yaw)*cp);
+      cam.lookAt(koltuk.eye.clone().add(d));
+      blokNesneleri.forEach(function(b){ b._obj.sprite.visible = false; });
+      renderer.render(scene, cam);
+    } else if(mode==='pano'){
+      var phi = THREE.MathUtils.degToRad(90 - pano.lat), th = THREE.MathUtils.degToRad(pano.lon);
+      panoCam.lookAt(500*Math.sin(phi)*Math.cos(th), 500*Math.cos(phi), 500*Math.sin(phi)*Math.sin(th));
+      renderer.render(panoScene, panoCam);
+    }
+  }
+  requestAnimationFrame(dongu);
+  window.__stadyum = {orb:orb, kamera:cam, blokSec:blokSec, koltugaIn:function(id){ koltugaIn(blokBul(id)); }, mod:function(){return mode}, pano:pano, koltuk:koltuk};
+}
+})();
+</script>
+</body>
+</html>

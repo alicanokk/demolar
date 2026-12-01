@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uçuşlar | Turna Hava Yolları</title>
+<link rel="stylesheet" href="ortak.css">
+<style>
+.rota-ozet { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; background: var(--lacivert); color: var(--krem); border-radius: var(--yaricap); padding: 18px 22px; margin-top: 22px; }
+.rota-ozet .rz { font-family: var(--font-baslik); font-size: clamp(22px, 3vw, 30px); font-weight: 600; display: flex; align-items: center; gap: 12px; }
+.rota-ozet .rz svg { width: 22px; color: var(--mercan); }
+.rota-ozet .alt { color: rgba(246,241,233,.78); font-size: 14.5px; }
+.rota-ozet .bosluk { flex: 1; }
+.rota-ozet .btn-ikincil { border-color: rgba(246,241,233,.5); color: var(--krem); }
+.rota-ozet .btn-ikincil:hover { background: var(--krem); color: var(--lacivert); }
+
+.seritc { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 14px 12px 6px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+.gun { flex: 1 0 92px; scroll-snap-align: center; background: var(--beyaz); border: 1.5px solid var(--cizgi); border-radius: 14px; padding: 10px 8px; text-align: center; cursor: pointer; font: inherit; color: var(--lacivert); min-height: 70px; }
+.seritc::-webkit-scrollbar { display: none; }
+.paket .btn { white-space: nowrap; padding-left: 10px; padding-right: 10px; }
+.gun:hover { border-color: var(--gri); }
+.gun small { display: block; color: var(--gri-koyu); font-size: 12px; }
+.gun b { display: block; font-size: 14.5px; }
+.gun span { display: block; margin-top: 4px; font-weight: 700; font-size: 14px; color: var(--mercan-koyu); }
+.gun.secili { background: var(--lacivert); border-color: var(--lacivert); color: #fff; }
+.gun.secili small { color: rgba(255,255,255,.7); } .gun.secili span { color: var(--mercan); }
+.gun.enucuz:not(.secili) { border-color: var(--basari); }
+
+.araclar { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; margin: 18px 0 14px; }
+.araclar .grup { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.araclar .et { font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--gri-koyu); }
+.araclar select { height: 40px; border: 1.5px solid var(--cizgi); border-radius: 10px; padding: 0 12px; background: var(--beyaz); font: inherit; color: var(--lacivert); }
+.sonuc-say { color: var(--gri-koyu); font-size: 14px; margin-left: auto; }
+
+.ucus { background: var(--beyaz); border: 1px solid var(--cizgi); border-radius: var(--yaricap); box-shadow: var(--golge); margin-bottom: 14px; overflow: hidden; }
+.ucus.secili-ucus { border-color: var(--mercan); }
+.ucus-ust { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: center; padding: 18px 22px; width: 100%; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.ucus-ust:hover { background: #FCFAF6; }
+.ucus-sol { display: grid; grid-template-columns: auto minmax(90px, 1fr) auto; gap: 14px; align-items: center; }
+.saat b { display: block; font-family: var(--font-baslik); font-size: 26px; line-height: 1; }
+.saat small { color: var(--gri-koyu); font-size: 13px; }
+.saat.son { text-align: right; }
+.saat sup { color: var(--mercan-koyu); font-weight: 700; font-size: 12px; margin-left: 2px; }
+.hat { text-align: center; color: var(--gri-koyu); font-size: 12.5px; }
+.hat .cizgi { position: relative; height: 2px; background: var(--cizgi); margin: 8px 0; }
+.hat .cizgi::before, .hat .cizgi::after { content: ''; position: absolute; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--cizgi); }
+.hat .cizgi::before { left: 0; } .hat .cizgi::after { right: 0; }
+.hat .cizgi svg { position: absolute; left: 50%; top: 50%; width: 22px; transform: translate(-50%, -50%) rotate(90deg); color: var(--mercan); background: var(--beyaz); padding: 0 3px; width: 28px; }
+.ucus-sag { text-align: right; }
+.ucus-sag .tl { font-family: var(--font-baslik); font-size: 26px; font-weight: 700; display: block; line-height: 1.1; }
+.ucus-sag small { color: var(--gri-koyu); font-size: 12.5px; }
+.ucus-alt { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; color: var(--gri-koyu); font-size: 13.5px; }
+.ucus-alt .ac { margin-left: auto; color: var(--mercan-koyu); font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+.ucus-alt .ac svg { width: 14px; transition: transform .2s; }
+.ucus.acik .ac svg { transform: rotate(180deg); }
+.az { color: var(--hata); font-weight: 700; }
+
+.paketler { display: none; border-top: 1px solid var(--cizgi); background: var(--krem); padding: 18px 22px 22px; }
+.ucus.acik .paketler { display: block; }
+.paket-izgara { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.paket-izgara.tek { grid-template-columns: minmax(0, 420px); }
+.paket { position: relative; background: var(--beyaz); border: 1.5px solid var(--cizgi); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; }
+.paket.onerilen { border-color: var(--mercan); }
+.paket .rozet { position: absolute; top: -11px; left: 16px; }
+.paket h4 { font-family: var(--font-baslik); font-size: 21px; margin: 0 0 2px; }
+.paket .pf { font-family: var(--font-baslik); font-size: 28px; font-weight: 700; margin: 4px 0 2px; }
+.paket .pf-alt { font-size: 12.5px; color: var(--gri-koyu); margin-bottom: 12px; }
+.paket ul { list-style: none; padding: 0; margin: 0 0 16px; flex: 1; font-size: 14.5px; }
+.paket li { display: flex; gap: 9px; align-items: flex-start; padding: 5px 0; }
+.paket li svg { width: 17px; height: 17px; flex: none; margin-top: 2px; }
+.paket li.var svg { color: var(--basari); } .paket li.yok { color: var(--gri); } .paket li.yok svg { color: var(--gri); }
+.paket.business-p { border-color: var(--altin); }
+.paket.business-p h4 { color: #7A5A1E; }
+
+@media (max-width: 960px) {
+  body.secimsiz .ozet { display: none; } body.secimsiz.ozetli { padding-bottom: 0; }
+  .paket-izgara { grid-template-columns: 1fr; }
+  .paket-izgara.tek { grid-template-columns: 1fr; }
+  .paket ul { flex: none; }
+}
+@media (max-width: 600px) {
+  .rota-ozet { padding: 16px; } .rota-ozet .bosluk { display: none; } .rota-ozet .btn { width: 100%; }
+  .ucus-ust { padding: 16px; grid-template-columns: 1fr; }
+  .ucus-sag { text-align: left; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; border-top: 1px dashed var(--cizgi); padding-top: 10px; }
+  .saat b { font-size: 22px; }
+  .ucus-sag .tl { font-size: 22px; }
+  .sonuc-say { margin-left: 0; width: 100%; }
+  .paketler { padding: 16px; }
+}
+.sayfa.bolum { padding-left: 24px; padding-right: 24px; }
+@media (max-width: 640px) { .sayfa.bolum { padding-left: 16px; padding-right: 16px; } }
+</style>
+</head>
+<body>
+<div data-turna-ust></div>
+<div data-turna-adimlar="1"></div>
+
+<main class="sayfa bolum" style="padding-top:0">
+  <div class="sayfa-ikili">
+    <div style="min-width:0">
+      <section class="rota-ozet" aria-label="Arama özeti">
+        <div>
+          <div class="rz" id="rz"></div>
+          <div class="alt" id="rz-alt"></div>
+        </div>
+        <div class="bosluk"></div>
+        <a class="btn btn-ikincil btn-kucuk" href="index.html#ara">Aramayı düzenle</a>
+      </section>
+
+      <div class="seritc" id="serit" role="group" aria-label="Tarih seç"></div>
+
+      <div class="araclar">
+        <div class="grup" role="group" aria-label="Kalkış saati">
+          <span class="et">Kalkış</span>
+          <button class="cip" type="button" data-f="sabah" aria-pressed="false">Sabah 05–12</button>
+          <button class="cip" type="button" data-f="ogle" aria-pressed="false">Öğleden sonra 12–18</button>
+          <button class="cip" type="button" data-f="aksam" aria-pressed="false">Akşam 18–24</button>
+        </div>
+        <div class="grup">
+          <button class="cip" type="button" id="f-direkt" aria-pressed="true">Yalnız direkt</button>
+        </div>
+        <div class="grup"><label class="et" for="sirala">Sırala</label>
+          <select id="sirala"><option value="fiyat">En ucuz</option><option value="saat">Kalkış saati</option><option value="sure">En kısa süre</option></select>
+        </div>
+        <span class="sonuc-say" id="say" aria-live="polite"></span>
+      </div>
+
+      <div id="liste"></div>
+      <div class="not-kutu" id="bos" style="display:none">Bu filtrelerle uçuş bulunamadı. Filtreleri kaldırıp tekrar dene.</div>
+    </div>
+    <aside data-turna-ozet></aside>
+  </div>
+</main>
+
+<script src="ortak.js"></script>
+<script>
+(function () {
+  var T = window.Turna, $ = function (id) { return document.getElementById(id); };
+  var d = T.al();
+  var a = d.arama;
+  if (a.tip === 'gidis-donus') { a.tip = 'tek'; a.donus = null; T.yaz({ arama: a }); d = T.al(); a = d.arama; } /* demo: yalnız tek yön */
+  var filtre = { sabah: false, ogle: false, aksam: false, direkt: true };
+  var acikId = null;
+
+  var TIK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var CARPI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  var UCAK = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>';
+  var OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg>';
+  var ASAGI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+
+  function dk(s) { var p = s.split(':'); return (+p[0]) * 60 + (+p[1]); }
+  function yolcuYaz() {
+    var y = a.yolcu, p = [y.yetiskin + ' yetişkin'];
+    if (y.cocuk) p.push(y.cocuk + ' çocuk'); if (y.bebek) p.push(y.bebek + ' bebek');
+    return p.join(', ');
+  }
+
+  function baslik() {
+    var A = T.havalimani(a.nereden), B = T.havalimani(a.nereye);
+    $('rz').innerHTML = T.esc(A.sehir) + ' ' + OK + ' ' + T.esc(B.sehir);
+    $('rz-alt').textContent = A.kod + ' → ' + B.kod + ' · ' + T.tarihYaz(a.gidis) + ' · ' + yolcuYaz() + ' · ' + (a.sinif === 'business' ? 'Business' : 'Ekonomi');
+  }
+
+  function seritCiz() {
+    var g = T.gunler(a.gidis, 7, a.nereden, a.nereye, a.sinif);
+    var en = Math.min.apply(null, g.map(function (x) { return x.fiyat || 1e9; }));
+    $('serit').innerHTML = g.map(function (x) {
+      var t = x.tarih;
+      return '<button type="button" class="gun' + (x.secili ? ' secili' : '') + (x.fiyat === en ? ' enucuz' : '') + '" data-t="' + t + '" aria-pressed="' + x.secili + '"><small>' + T.tarihYaz(t, true).split(', ')[0] + '</small><b>' + T.tarihYaz(t, true).split(', ')[1] + '</b><span>' + (x.fiyat ? T.tl(x.fiyat) : '-') + '</span></button>';
+    }).join('');
+    var s = $('serit').querySelector('.secili');
+    if (s && s.scrollIntoView) { try { $('serit').scrollLeft = s.offsetLeft - ($('serit').clientWidth - s.offsetWidth) / 2; } catch (e) {} }
+  }
+
+  function paketKart(u, p) {
+    var P = T.paket(p), fiyat = u.paketler[p], bus = p === 'business';
+    var sag = {
+      hafif: [[1, '8 kg kabin bagajı'], [0, 'Hazır bagaj yok'], [0, 'Koltuk seçimi ücretli'], [0, 'Değişiklik yok'], [0, 'İade yok']],
+      standart: [[1, '8 kg kabin + 20 kg bagaj'], [1, 'Standart koltuk ücretsiz'], [1, 'Değişiklik ücretli'], [0, 'İade yok']],
+      esnek: [[1, '8 kg kabin + 30 kg bagaj'], [1, 'Tüm ekonomi koltuklar ücretsiz'], [1, 'Ücretsiz değişiklik'], [1, 'İade var']],
+      business: [[1, '2 x 32 kg bagaj'], [1, 'Salon girişi'], [1, 'Öncelikli biniş'], [1, 'Yatak olan suit koltuk, seçim dahil'], [1, 'Ücretsiz değişiklik ve iade']]
+    }[p];
+    var li = sag.map(function (r) { return '<li class="' + (r[0] ? 'var' : 'yok') + '">' + (r[0] ? TIK : CARPI) + '<span>' + r[1] + '</span></li>'; }).join('');
+    return '<div class="paket' + (p === 'standart' ? ' onerilen' : '') + (bus ? ' business-p' : '') + '">' +
+      (p === 'standart' ? '<span class="rozet rozet-mercan">En çok seçilen</span>' : '') +
+      (bus ? '<span class="rozet rozet-altin">Business</span>' : '') +
+      '<h4>' + P.ad + '</h4><div class="pf">' + T.tl(fiyat) + '</div><div class="pf-alt">kişi başı, vergiler hariç</div><ul>' + li + '</ul>' +
+      '<button type="button" class="btn ' + (p === 'standart' || bus ? 'btn-birincil' : 'btn-koyu') + ' btn-tam" data-sec="' + u.id + '" data-p="' + p + '">' + P.ad + ' seç</button></div>';
+  }
+
+  function filtreli(l) {
+    var ak = ['sabah', 'ogle', 'aksam'].filter(function (k) { return filtre[k]; });
+    return l.filter(function (u) {
+      if (filtre.direkt && u.aktarmasiz === false) return false;
+      if (!ak.length) return true;
+      var m = dk(u.kalkis);
+      return ak.some(function (k) {
+        return (k === 'sabah' && m >= 300 && m < 720) || (k === 'ogle' && m >= 720 && m < 1080) || (k === 'aksam' && m >= 1080);
+      });
+    });
+  }
+
+  function listeCiz() {
+    var l = filtreli(T.ucuslar(a.nereden, a.nereye, a.gidis, a.sinif));
+    var s = $('sirala').value;
+    l = l.slice().sort(function (x, y) {
+      if (s === 'saat') return dk(x.kalkis) - dk(y.kalkis);
+      if (s === 'sure') return x.sure - y.sure || x.fiyat - y.fiyat;
+      return x.fiyat - y.fiyat || dk(x.kalkis) - dk(y.kalkis);
+    });
+    var en = l.length ? Math.min.apply(null, l.map(function (u) { return u.fiyat; })) : 0;
+    $('say').textContent = l.length + ' uçuş';
+    $('bos').style.display = l.length ? 'none' : 'block';
+    var secId = d.ucus && d.ucus.id;
+    $('liste').innerHTML = l.map(function (u) {
+      var paketler = u.sinif === 'business' ? ['business'] : ['hafif', 'standart', 'esnek'];
+      var acik = acikId === u.id;
+      return '<article class="ucus' + (acik ? ' acik' : '') + (secId === u.id ? ' secili-ucus' : '') + '" data-id="' + u.id + '">' +
+        '<button type="button" class="ucus-ust" aria-expanded="' + acik + '" aria-controls="p-' + u.id + '" data-ac="' + u.id + '">' +
+        '<div class="ucus-sol">' +
+          '<div class="saat"><b>' + u.kalkis + '</b><small>' + u.nereden + '</small></div>' +
+          '<div class="hat"><span>' + T.sureYaz(u.sure) + '</span><div class="cizgi">' + UCAK + '</div><span>Aktarmasız</span></div>' +
+          '<div class="saat son"><b>' + u.varis + (u.ertesiGun ? '<sup>+' + u.ertesiGun + '</sup>' : '') + '</b><small>' + u.nereye + '</small></div>' +
+        '</div>' +
+        '<div class="ucus-sag"><small>kişi başı en düşük</small><span class="tl">' + T.tl(u.fiyat) + '</span>' +
+          (u.fiyat === en && s === 'fiyat' ? '' : '') + '</div>' +
+        '<div class="ucus-alt"><span><b>' + u.no + '</b></span><span>· ' + u.ucak + '</span>' +
+          (u.fiyat === en ? '<span class="rozet rozet-basari">En uygun</span>' : '') +
+          (u.kalanKoltuk <= 40 ? '<span class="az">Son ' + u.kalanKoltuk + ' koltuk</span>' : '') +
+          '<span class="ac">' + (acik ? 'Paketleri gizle' : 'Paketleri gör') + ' ' + ASAGI + '</span></div>' +
+        '</button>' +
+        '<div class="paketler" id="p-' + u.id + '"><div class="paket-izgara' + (paketler.length === 1 ? ' tek' : '') + '">' +
+        paketler.map(function (p) { return paketKart(u, p); }).join('') + '</div></div></article>';
+    }).join('');
+  }
+
+  function hepsi() { baslik(); seritCiz(); listeCiz(); }
+
+  $('serit').addEventListener('click', function (e) {
+    var b = e.target.closest('.gun'); if (!b) return;
+    a.gidis = b.getAttribute('data-t'); T.yaz({ arama: a, ucus: null, koltuklar: [] }); d = T.al(); acikId = null; hepsi();
+  });
+  document.querySelectorAll('.cip[data-f]').forEach(function (c) {
+    c.addEventListener('click', function () {
+      var k = c.getAttribute('data-f'); filtre[k] = !filtre[k]; c.setAttribute('aria-pressed', String(filtre[k])); listeCiz();
+    });
+  });
+  $('f-direkt').addEventListener('click', function () { filtre.direkt = !filtre.direkt; this.setAttribute('aria-pressed', String(filtre.direkt)); listeCiz(); });
+  $('sirala').addEventListener('change', listeCiz);
+  $('liste').addEventListener('click', function (e) {
+    var sec = e.target.closest('[data-sec]');
+    if (sec) {
+      var id = sec.getAttribute('data-sec'), p = sec.getAttribute('data-p');
+      var u = T.ucuslar(a.nereden, a.nereye, a.gidis, a.sinif).filter(function (x) { return x.id === id; })[0];
+      if (!u) return;
+      T.yaz({ ucus: T.ucusSec(u, p), koltuklar: [] });
+      location.href = 'koltuk.html';
+      return;
+    }
+    var ac = e.target.closest('[data-ac]');
+    if (ac) {
+      var i = ac.getAttribute('data-ac'); acikId = acikId === i ? null : i; listeCiz();
+      var el = document.querySelector('.ucus[data-id="' + i + '"]');
+      if (acikId && el && el.scrollIntoView) { try { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (x) {} }
+    }
+  });
+
+  if (/[?&]ac=1/.test(location.search)) {
+    var ilk = T.ucuslar(a.nereden, a.nereye, a.gidis, a.sinif);
+    if (ilk[0]) acikId = ilk[0].id;
+  }
+  hepsi();
+  if (!d.ucus) document.body.classList.add('secimsiz');
+})();
+</script>
+<script>
+/* test için: ?y=piksel ilgili yere kaydırır */
+(function(){var m=/[?&]y=(\d+)/.exec(location.search);if(m)window.addEventListener('load',function(){setTimeout(function(){window.scrollTo(0,+m[1]);},400);});})();
+</script>
+</body>
+</html>
